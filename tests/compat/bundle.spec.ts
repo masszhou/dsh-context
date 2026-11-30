@@ -167,6 +167,7 @@ const REPO = new URL('../..', import.meta.url)
 const read = (path: string): string => readFileSync(new URL(path, REPO), 'utf8')
 
 interface Manifest {
+  private?: boolean
   engines: { dsh: string }
   peerDependencies: Record<string, string>
   devDependencies: Record<string, string>
@@ -183,15 +184,17 @@ const floorsOf = (range: string): string[] => range.split('||').map(floorOf)
 const satisfies = (version: string, range: string): boolean => semver.satisfies(version, range, { includePrerelease: true })
 
 describe('supported-set lockstep', () => {
-  test('dshReleases, baselines and the CI tag fetches name the same staged releases', () => {
+  test('dshReleases, baselines and the CI tag fetch name the same staged releases', () => {
     assert.deepEqual(
       manifest.dsh.compatibility.dshReleases,
       Object.fromEntries(versions.map(version => [`${version}+`, 'compatible'])),
     )
-    for (const artifact of ['.github/workflows/pr-checks.yml', '.github/workflows/release.yml']) {
-      const tags = [...read(artifact).matchAll(/refs\/tags\/(dsh-v[0-9a-z.-]+)/gi)].map(match => match[1])
-      assert.deepEqual([...new Set(tags)].sort(), BASELINES.map(baseline => baseline.tag).sort(), artifact)
-    }
+    const tags = [...read('.github/workflows/pr-checks.yml').matchAll(/refs\/tags\/(dsh-v[0-9a-z.-]+)/gi)].map(match => match[1])
+    assert.deepEqual([...new Set(tags)].sort(), BASELINES.map(baseline => baseline.tag).sort())
+  })
+
+  test('the package stays private, so no registry accepts it', () => {
+    assert.equal(manifest.private, true)
   })
 
   test('engines.dsh and the dsh peer floors admit every floor release and its line finals, and refuse the dropped 0.1.7 line', () => {

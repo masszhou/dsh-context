@@ -26,9 +26,6 @@ yarn-error.log*
 # Packed tarballs
 *.tgz
 
-# npm cache kept in-repo for sandboxed environments
-.npm-cache/
-
 # pnpm workspace-local store and temp
 .pnpm-store/
 .tmp/

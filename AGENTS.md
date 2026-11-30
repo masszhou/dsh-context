@@ -133,7 +133,7 @@ Complete ALL of these before ANY commit:
 ## Docs
 - `docs` directory contains only end-user faced documents.
 - `docs/social-preview.png` (GitHub social preview) must be exactly **1280 × 640 pixels**.
-- `README.md` images must use external URLs so they render on both GitHub and NPM — put the file in `docs/` and embed it as `![alt](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/<image>.png)`.
+- `README.md` images use repo-relative paths — put the file in `docs/` and embed it as `![alt](docs/<image>.png)`.
 
 ## Git
 - When asked to commit, please commit the possibly mixed changes separately for each task or purpose.
@@ -145,7 +145,7 @@ Complete ALL of these before ANY commit:
 - Review all the commits/changes since last tagged release.
 - Review relevant recent issues and PRs; mention them in release notes and close resolved issues.
 - Releases are cut by tagging: `git tag vX.Y.Z && gh release create vX.Y.Z`.
-- A [GitHub Actions workflow](.github/workflows/release.yml) then builds, tests, and publishes the package to npm automatically — no manual action needed.
+- Nothing is published to npm: the package is `private` and installs from a source checkout only (`pnpm install && pnpm run build && pnpm run register`).
 - Write the release notes from the [release template](.github/release_template.md)
 
 <!-- CODEGRAPH_START -->

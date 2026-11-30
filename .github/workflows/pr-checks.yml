@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # No `packageManager` field in this plugin's package.json, so both workflows pin the version explicitly.
+      # No `packageManager` field in this plugin's package.json, so the workflow pins the version explicitly.
       - uses: pnpm/action-setup@v6
         with:
           version: latest
