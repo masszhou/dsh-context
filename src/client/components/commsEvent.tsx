@@ -8,7 +8,7 @@ import { IconChevronDown, IconChevronUp, IconClose } from '../primitives'
 import type { ViewKit } from '../viewkit'
 import type { FleetMessage } from '../../shared/types'
 import { AgentAvatar, channelStyle, roleTextOf } from './commsAgent'
-import { jsonOf, type RichKit } from './richText'
+import { autoRichMode, type RichKit } from './richText'
 
 export interface CommsEventProps {
   row: CommsRow
@@ -314,7 +314,7 @@ export function CommsEventDetail(props: CommsEventDetailProps): ReactElement {
       {structured !== undefined ? (
         <section className="lc-comms-detail-section">
           <div className="lc-comms-detail-caption">{t('fleet.comms.detail.structured')}</div>
-          <props.rich.RichText text={structured} mode={jsonOf(structured) !== null ? 'json' : 'md'} />
+          <props.rich.RichText text={structured} mode={autoRichMode(structured)} />
         </section>
       ) : null}
 

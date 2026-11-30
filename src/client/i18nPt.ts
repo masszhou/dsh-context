@@ -608,6 +608,7 @@ export const DICT_PT = {
   'rich.raw': 'Bruto',
   'rich.md': 'Markdown',
   'rich.toMd': 'Ver como Markdown',
+  'rich.toMdImages': 'Ver como Markdown — carrega as imagens incorporadas',
   'rich.toRaw': 'Ver texto bruto',
   'rich.copy': 'Copiar texto bruto',
   'rich.copied': 'Copiado',

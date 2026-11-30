@@ -606,6 +606,7 @@ export const DICT_ZH = {
   'rich.raw': '原文',
   'rich.md': 'Markdown',
   'rich.toMd': '按 Markdown 渲染查看',
+  'rich.toMdImages': '按 Markdown 渲染查看（将加载其中的图片）',
   'rich.toRaw': '查看原始文本',
   'rich.copy': '复制原文',
   'rich.copied': '已复制',

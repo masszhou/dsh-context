@@ -608,6 +608,7 @@ export const DICT_EN = {
   'rich.raw': 'Raw',
   'rich.md': 'Markdown',
   'rich.toMd': 'View as Markdown',
+  'rich.toMdImages': 'View as Markdown — loads the images it embeds',
   'rich.toRaw': 'View Raw Text',
   'rich.copy': 'Copy Raw Text',
   'rich.copied': 'Copied',

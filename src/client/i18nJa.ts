@@ -608,6 +608,7 @@ export const DICT_JA = {
   'rich.raw': '原文',
   'rich.md': 'Markdown',
   'rich.toMd': 'Markdown として表示',
+  'rich.toMdImages': 'Markdown として表示（埋め込み画像を読み込みます）',
   'rich.toRaw': '元のテキストを表示',
   'rich.copy': '原文をコピー',
   'rich.copied': 'コピー済み',

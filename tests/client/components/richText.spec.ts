@@ -1,7 +1,7 @@
 import { act, createElement as h } from 'react'
 import assert from 'node:assert/strict'
 import { afterEach, describe, test, vi } from 'vitest'
-import { jsonOf, makeRichText, type RichMode } from '../../../src/client/components/richText'
+import { autoRichMode, embedsImage, jsonOf, makeRichText, type RichMode } from '../../../src/client/components/richText'
 import { click, fireScroll, hover, makeKit, mount, query, queryAll, settle, text } from '../helpers/kit'
 import { makeEventList, makeEventText } from '../../../src/client/components/events'
 import { fmtTime } from '../../../src/client/format'
@@ -21,8 +21,8 @@ function rawText(container: ParentNode): string {
 }
 
 function Harness(props: { text: string }) {
-  const [mode, setMode, json] = useRichMode(props.text)
-  return h('div', {}, h(RichSwitch, { mode, json, onPick: setMode }), h(RichText, { text: props.text, mode }))
+  const [mode, setMode, json, images] = useRichMode(props.text)
+  return h('div', {}, h(RichSwitch, { mode, json, images, onPick: setMode }), h(RichText, { text: props.text, mode }))
 }
 
 describe('RichText', () => {
@@ -132,7 +132,43 @@ describe('RichSwitch', () => {
   })
 })
 
+describe('embedsImage', () => {
+  test('flags inline, reference and shortcut image syntax, and nothing else', () => {
+    const images = [
+      '![a](https://x.test/a.png)',
+      '![a][r]\n\n[r]: https://x.test/a.png',
+      '[r]: https://x.test/a.png\n\n![r]',
+      '![a [b] c](&#104;ttps://x.test/a.png)',
+    ]
+    for (const text of images) assert.equal(embedsImage(text), true, text)
+    for (const text of ['plain', '[a](https://x.test)', 'vec![1, 2]', '![a][r]', '[a](b) and vec![1]']) assert.equal(embedsImage(text), false, text)
+  })
+})
+
+describe('autoRichMode', () => {
+  test('a JSON body opens as JSON, an image body raw, anything else as markdown', () => {
+    assert.equal(autoRichMode(JSON_SAMPLE), 'json')
+    assert.equal(autoRichMode('![a](https://x.test/a.png)'), 'raw')
+    assert.equal(autoRichMode(SAMPLE), 'md')
+  })
+})
+
 describe('useRichMode', () => {
+  test('a body that embeds an image opens raw until Markdown is picked for that body', async () => {
+    const image = 'see ![chart](https://x.test/a.png)'
+    const m = await mount(h(Harness, { text: image }))
+    assert.equal(rawText(m.container), image)
+    assert.equal(queryAll(m.container, 'img').length, 0, 'nothing loads before the pick')
+    assert.equal(queryAll(m.container, '.lc-gran-btn')[1].getAttribute('title'), DICT_EN['rich.toMdImages'])
+    await click(queryAll(m.container, '.lc-gran-btn')[1])
+    assert.equal(query(m.container, '.lc-ts-desc-md img').getAttribute('src'), 'https://x.test/a.png')
+    const next = '![a][r]\n\n[r]: https://x.test/b.png'
+    await m.update(h(Harness, { text: next }))
+    assert.equal(rawText(m.container), next, 'the pick does not carry to another body')
+    assert.equal(queryAll(m.container, 'img').length, 0)
+    await m.unmount()
+  })
+
   test('defaults to markdown and flips to raw via the switch', async () => {
     const m = await mount(h(Harness, { text: SAMPLE }))
     assert.ok(query(m.container, '.lc-ts-desc-md'))

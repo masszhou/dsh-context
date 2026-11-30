@@ -608,6 +608,7 @@ export const DICT_RU = {
   'rich.raw': 'Необработанный',
   'rich.md': 'Markdown',
   'rich.toMd': 'Показать как Markdown',
+  'rich.toMdImages': 'Показать как Markdown — загрузит встроенные изображения',
   'rich.toRaw': 'Показать необработанный текст',
   'rich.copy': 'Копировать необработанный текст',
   'rich.copied': 'Скопировано',
