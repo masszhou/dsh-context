@@ -1,7 +1,6 @@
 import type { Context } from '@deepseek-ai/cordis'
 import { createContextActivityDefinition } from './activity'
 import { createCatalogService } from './catalog'
-import { watchVersionChannel } from './versionRoute'
 import { createCostSource } from './cost'
 import { watchAttachmentChannel } from './attachment'
 import { createToolAttribution } from './attribution'
@@ -46,7 +45,6 @@ export function apply(ctx: Context, config: Config): void {
   const pricing = createCostSource(catalog)
   const harnessVersion = detectHarnessVersion(ctx)
   ctx.effect(() => () => { catalog.dispose() }, 'dsh-context: catalog cache')
-  watchVersionChannel(ctx, catalog)
   watchSkillCatalog(ctx)
   watchFleetChannel(ctx, coldReads)
   watchAttachmentChannel(ctx, coldReads)

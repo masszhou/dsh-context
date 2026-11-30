@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -51,7 +51,6 @@ function fetcherOf(
 
 function catalogOf(routes: readonly { match: (url: string) => boolean; body?: unknown; status?: number; reject?: boolean }[], extra: {
   now?: () => number
-  currentVersion?: string
   calls?: FetchCall[]
   cachePath?: string | null
   cacheIo?: PriceCacheIo
@@ -62,7 +61,6 @@ function catalogOf(routes: readonly { match: (url: string) => boolean; body?: un
     service: createCatalogService({
       fetch: fetcherOf(routes, calls),
       now: extra.now,
-      currentVersion: extra.currentVersion ?? '0.82.2',
       cachePath: extra.cachePath === undefined ? null : extra.cachePath,
       ...extra.cacheIo === undefined ? {} : { cacheIo: extra.cacheIo },
     }),
@@ -75,53 +73,9 @@ function cachedBook(body: unknown, fetchedAt: unknown = 1_000, format: unknown =
   return JSON.stringify({ format, fetchedAt, source: body })
 }
 
-const isVersionUrl = (url: string): boolean => url.includes('registry.npmjs.org') || url.includes('registry.npmmirror.com')
 const isPricesUrl = (url: string): boolean => url === 'https://models.dev/api.json'
 
 describe('catalog service', () => {
-  test('serves the npm latest version, falling back to the mirror and caching for the TTL', async () => {
-    let clock = 1_000
-    const calls: FetchCall[] = []
-    const { service } = catalogOf([
-      { match: url => url.includes('registry.npmjs.org'), body: { version: '' } },
-      { match: url => url.includes('registry.npmmirror.com'), body: { version: '0.83.0' } },
-    ], { calls, now: () => clock })
-    assert.equal(service.currentVersion(), '0.82.2')
-    const first = await service.version()
-    assert.deepEqual(first, { value: '0.83.0', ready: true, failed: false, checkedAt: 1_000 })
-    assert.equal(calls.length, 2)
-    const cached = await service.version()
-    assert.equal(cached.value, '0.83.0')
-    assert.equal(calls.length, 2)
-    clock += 60 * 60 * 1000
-    await service.version()
-    assert.equal(calls.length, 4)
-  })
-
-  test('reports a failed version check when every registry fails or answers garbage', async () => {
-    const { service, calls } = catalogOf([
-      { match: isVersionUrl, reject: true },
-    ])
-    const read = await service.version()
-    assert.deepEqual(read, { value: null, ready: false, failed: true, checkedAt: read.checkedAt })
-    assert.equal(calls.length, 2)
-    const retry = await service.version()
-    assert.equal(retry.failed, true)
-    assert.equal(calls.length, 2, 'a failed check is cached until the TTL')
-    const garbage = catalogOf([{ match: isVersionUrl, body: { version: 7 } }]).service
-    assert.equal((await garbage.version()).failed, true)
-  })
-
-  test('coalesces concurrent version checks into one fetch pair', async () => {
-    const { service, calls } = catalogOf([
-      { match: isVersionUrl, body: { version: '0.83.1' } },
-    ])
-    const [a, b] = await Promise.all([service.version(), service.version()])
-    assert.equal(a.value, '0.83.1')
-    assert.equal(b.value, '0.83.1')
-    assert.equal(calls.length, 1)
-  })
-
   test('parses the models.dev catalog into a compact price book once', async () => {
     let clock = 5_000
     const { service, calls } = catalogOf([
@@ -145,13 +99,15 @@ describe('catalog service', () => {
 
   test('degrades a malformed or unreachable price catalog without throwing', async () => {
     const malformed = catalogOf([{ match: isPricesUrl, body: [1, 2, 3] }], { now: () => 0 }).service
-    assert.deepEqual(await malformed.prices(), { value: null, ready: false, failed: true, checkedAt: 0 })
+    assert.deepEqual(await malformed.prices(), { ready: false, failed: true, checkedAt: 0 })
     assert.equal(malformed.book(), null)
     const rejected = catalogOf([{ match: isPricesUrl, reject: true }]).service
     const read = await rejected.prices()
     assert.equal(read.ready, false)
     assert.equal(read.failed, true)
-    assert.equal(read.ready, false)
+    const refused = await catalogOf([{ match: isPricesUrl, status: 500 }]).service.prices()
+    assert.equal(refused.ready, false, 'a non-ok response counts as a failed fetch')
+    assert.equal(refused.failed, true)
   })
 
   test('dispose stops later reads from serving a book', async () => {
@@ -163,13 +119,6 @@ describe('catalog service', () => {
     await service.ensure()
     assert.equal(service.book(), null)
   })
-
-  test('a non-ok registry response counts as a failed check', async () => {
-    const { service } = catalogOf([{ match: isVersionUrl, status: 500 }])
-    const read = await service.version()
-    assert.equal(read.ready, false)
-    assert.equal(read.failed, true)
-  })
 })
 
 describe('catalog defaults', () => {
@@ -180,7 +129,7 @@ describe('catalog defaults', () => {
       return { ok: true, status: 200, json: async () => PRICES } as unknown as Response
     })
     try {
-      const service = createCatalogService({ currentVersion: '0.82.2', cachePath: null })
+      const service = createCatalogService({ cachePath: null })
       assert.equal(service.book(), null)
       service.ensure()
       const read = await service.prices()
@@ -191,16 +140,6 @@ describe('catalog defaults', () => {
     } finally {
       vi.unstubAllGlobals()
     }
-  })
-
-  test('reads the plugin version from its own package manifest when no override is injected', async () => {
-    const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string }
-    const service = createCatalogService({
-      fetch: fetcherOf([{ match: isVersionUrl, body: { version: '0.90.0' } }]),
-      cachePath: null,
-    })
-    assert.equal(service.currentVersion(), pkg.version)
-    assert.equal((await service.version()).value, '0.90.0')
   })
 })
 
@@ -240,7 +179,7 @@ describe('catalog price cache', () => {
     io.files.set(CACHE_PATH, cachedBook(PRICES, 1_000))
     const { service, calls } = catalogOf([{ match: isPricesUrl, body: PRICES }], { now: () => 2_000, cachePath: CACHE_PATH, cacheIo: io })
     const read = await service.prices()
-    assert.deepEqual(read, { value: null, ready: true, failed: false, checkedAt: 1_000 })
+    assert.deepEqual(read, { ready: true, failed: false, checkedAt: 1_000 })
     assert.equal(calls.length, 0)
     assert.equal(io.writes, 0, 'a fresh cache is never rewritten')
     assert.equal(service.pricesVersion(), 1)
@@ -373,7 +312,6 @@ describe('catalog price cache', () => {
       const service = createCatalogService({
         fetch: fetcherOf([{ match: isPricesUrl, body: PRICES }]),
         now: () => 2_000,
-        currentVersion: '0.82.2',
       })
       await service.prices()
       await until(

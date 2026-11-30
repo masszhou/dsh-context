@@ -704,8 +704,6 @@ export const DICT_ZH = {
   'ov.usage.cost': '费用（仅含支持计价映射的模型）',
   'ov.usage.costTip': '费用',
   'ov.usage.empty': '近 7 天暂无用量 — 会话产生模型请求后，这里会显示每日 Token 与费用',
-  'update.label': '新版本',
-  'update.tip': '新版本 {version} 已发布，点击前往插件页更新',
   'ov.heat.title': '活跃度',
   'ov.heat.sub': '按日期筛选',
   'ov.heat.empty': '暂无活跃数据 — 会话产生模型请求后，这里会显示每日用量',

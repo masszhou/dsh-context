@@ -706,8 +706,6 @@ export const DICT_PT = {
   'ov.usage.cost': 'Custo (somente modelos com preços mapeados)',
   'ov.usage.costTip': 'Custo',
   'ov.usage.empty': 'Sem uso nos últimos 7 dias — tokens e custos diários aparecem quando as sessões fazem requisições ao modelo',
-  'update.label': 'Atualização',
-  'update.tip': 'A atualização {version} está disponível — clique para atualizar na página de Plug-ins',
   'ov.heat.title': 'Atividade',
   'ov.heat.sub': 'Filtrar por data',
   'ov.heat.empty': 'Ainda não há atividade — o uso diário aparece quando as sessões fazem requisições ao modelo',

@@ -7,7 +7,7 @@ import { type FleetTeam } from '../../../src/client/fleetTeam'
 import { type CommsRow } from '../../../src/client/fleetDetail'
 import { type FleetDetail } from '../../../src/shared/types'
 import { DICT_EN } from '../../../src/client/i18n'
-import { click, makeKit, mount, query, queryAll, text, keydown, flush } from '../helpers/kit'
+import { click, makeKit, mount, query, queryAll, text, keydown } from '../helpers/kit'
 import { makeUpgradeGate } from '../../../src/client/components/upgradeGate'
 import { disposeRetention } from '../../../src/client/retention'
 import { type makePluginInfo as makePluginInfoFn } from '../../../src/client/components/pluginInfo'
@@ -399,22 +399,11 @@ describe('pluginInfo', () => {
 
 const kit = makeKit()
 
-function stubVersion(latest: string): ReturnType<typeof vi.fn> {
-  const fetchMock = vi.fn(() => Promise.resolve({
-    ok: true,
-    json: async () => ({ ok: true, value: { ready: true, failed: false, checkedAt: 1, current: '1.0.0', latest } }),
-  }))
-  vi.stubGlobal('fetch', fetchMock)
-  return fetchMock
-}
-
 async function loadPluginInfo(version?: string, ctx = new TestClientCtx()): Promise<ReturnType<typeof makePluginInfoFn>> {
   vi.resetModules()
   const globals = globalThis as Record<string, unknown>
   if (version === undefined) delete globals.__DSH_CTX_VERSION__
   else globals.__DSH_CTX_VERSION__ = version
-  const { resetVersionSource } = await import('../../../src/client/versionSource')
-  resetVersionSource()
   const mod = await import('../../../src/client/components/pluginInfo')
   return mod.makePluginInfo(kit, asClientCtx(ctx))
 }
@@ -425,14 +414,11 @@ afterEach(() => {
 })
 
 describe('PluginInfo', () => {
-  test('dev build renders the static rows and never checks the version route', async () => {
-    const fetchMock = stubVersion('9.9.9')
+  test('renders the static rows', async () => {
     const opened: string[] = []
     const ctx = new TestClientCtx({ services: { pluginNavigation: { openBundle: (name: string) => { opened.push(name) } } } })
     const PluginInfo = await loadPluginInfo(undefined, ctx)
     const m = await mount(h(PluginInfo, {}))
-    await flush()
-    assert.equal(fetchMock.mock.calls.length, 0)
     const rows = queryAll(m.container, '.lc-pi-row')
     assert.equal(rows.length, 3)
     assert.deepEqual(rows.map(r => query(r, '.lc-pi-label').textContent), ['Plugin', 'GitHub', 'Plugin Settings'])
@@ -447,55 +433,17 @@ describe('PluginInfo', () => {
     assert.equal(hint.getAttribute('href'), 'https://github.com/bowenliang123/dsh-context')
     assert.equal(hint.getAttribute('target'), '_blank')
     assert.equal(hint.getAttribute('rel'), 'noreferrer')
-    assert.equal(queryAll(m.container, '.lc-pi-update').length, 0)
     rows[0].click()
-    assert.deepEqual(opened, [], 'the name row stays a GitHub link while the build is current')
+    assert.deepEqual(opened, [], 'the name row stays a GitHub link')
     rows[2].click()
     assert.deepEqual(opened, ['dsh-context'], 'the settings row jumps through the Plugins panel navigator')
     await m.unmount()
   })
 
-  test('release build with a newer version appends the update chip', async () => {
-    const fetchMock = stubVersion('1.1.0')
+  test('a release build names its own version', async () => {
     const PluginInfo = await loadPluginInfo('1.0.0')
     const m = await mount(h(PluginInfo, {}))
-    await flush()
-    assert.equal(fetchMock.mock.calls.length, 1)
-    assert.equal(String(fetchMock.mock.calls[0]?.[0]), 'api/dsh-context/version')
-    assert.deepEqual(JSON.parse(String((fetchMock.mock.calls[0]?.[1] as { body: string }).body)), {})
     assert.ok(text(m.container).includes('dsh-context (v1.0.0)'))
-    assert.equal(query(m.container, '.lc-pi-update').textContent, '↑ v1.1.0')
-    await m.unmount()
-  })
-
-  test('release build with a newer version jumps the name row to the Plugins page', async () => {
-    stubVersion('1.1.0')
-    const opened: string[] = []
-    const ctx = new TestClientCtx({ services: { pluginNavigation: { openBundle: (name: string) => { opened.push(name) } } } })
-    const PluginInfo = await loadPluginInfo('1.0.0', ctx)
-    const m = await mount(h(PluginInfo, {}))
-    await flush()
-    const rows = queryAll(m.container, '.lc-pi-row')
-    let prevented: boolean | null = null
-    m.container.addEventListener('click', (event) => { prevented = (event as MouseEvent).defaultPrevented })
-    rows[0].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
-    assert.deepEqual(opened, ['dsh-context'], 'the name row jumps through the Plugins panel navigator')
-    assert.equal(prevented, true, 'the GitHub repo link stays unpainted')
-    assert.equal(rows[0].getAttribute('href'), 'https://github.com/bowenliang123/dsh-context')
-    assert.equal(query(rows[0], '.lc-pi-value').getAttribute('title'), 'Update v1.1.0 is available — click to update on the Plugins page')
-    await m.unmount()
-  })
-
-  test('release build with a newer version keeps the repo link where the navigator is absent', async () => {
-    stubVersion('1.1.0')
-    const PluginInfo = await loadPluginInfo('1.0.0')
-    const m = await mount(h(PluginInfo, {}))
-    await flush()
-    const rows = queryAll(m.container, '.lc-pi-row')
-    let prevented: boolean | null = null
-    m.container.addEventListener('click', (event) => { prevented = (event as MouseEvent).defaultPrevented })
-    rows[0].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
-    assert.equal(prevented, false, 'the GitHub repo link keeps its default action')
     await m.unmount()
   })
 })

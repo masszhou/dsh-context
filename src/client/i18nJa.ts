@@ -706,8 +706,6 @@ export const DICT_JA = {
   'ov.usage.cost': '費用（価格マッピング対応モデルのみ）',
   'ov.usage.costTip': '費用',
   'ov.usage.empty': '過去 7 日の使用量はありません。セッションでモデルリクエストが発生すると、日別の Token と費用がここに表示されます',
-  'update.label': '新バージョン',
-  'update.tip': '新バージョン {version} が公開されました。クリックしてプラグインページで更新',
   'ov.heat.title': 'アクティビティ',
   'ov.heat.sub': '日付で絞り込み',
   'ov.heat.empty': 'アクティビティデータはまだありません。セッションでモデルリクエストが発生すると、日別使用量がここに表示されます',

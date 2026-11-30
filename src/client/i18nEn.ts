@@ -706,8 +706,6 @@ export const DICT_EN = {
   'ov.usage.cost': 'Cost (price-mapped models only)',
   'ov.usage.costTip': 'Cost',
   'ov.usage.empty': 'No usage in the last 7 days — daily tokens and cost appear once sessions make model requests',
-  'update.label': 'Update',
-  'update.tip': 'Update {version} is available — click to update on the Plugins page',
   'ov.heat.title': 'Activity',
   'ov.heat.sub': 'Filter by date',
   'ov.heat.empty': 'No activity yet — daily usage appears once sessions make model requests',

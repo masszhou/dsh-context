@@ -706,8 +706,6 @@ export const DICT_DE = {
   'ov.usage.cost': 'Kosten (nur preislich zugeordnete Modelle)',
   'ov.usage.costTip': 'Kosten',
   'ov.usage.empty': 'Keine Nutzung in den letzten 7 Tagen — tägliche Tokens und Kosten erscheinen, sobald Sitzungen Modellanfragen stellen',
-  'update.label': 'Update',
-  'update.tip': 'Update {version} ist verfügbar — klicken Sie, um es auf der Plugins-Seite zu aktualisieren',
   'ov.heat.title': 'Aktivität',
   'ov.heat.sub': 'Nach Datum filtern',
   'ov.heat.empty': 'Noch keine Aktivität — tägliche Nutzung erscheint, sobald Sitzungen Modellanfragen stellen',
