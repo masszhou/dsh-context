@@ -12,8 +12,6 @@ export const COMMANDS_ROUTE = 'api/dsh-context/commands'
 
 export const BALANCE_ROUTE = 'api/dsh-context/balance'
 
-export const RECOM_ROUTE = 'api/dsh-context/recom'
-
 export const FLEET_ROUTE = 'api/dsh-context/fleet'
 
 export const SKILLS_ROUTE = 'api/dsh-context/skills'

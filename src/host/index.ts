@@ -26,7 +26,6 @@ import { watchOverviewRoute } from './overview'
 import { watchPromptInjection } from './promptInjection'
 import { watchStepIdentity } from './stepIdentity'
 import { watchSkillCatalog } from './skills'
-import { watchRecomChannel } from './recoms'
 import { watchSnapshotRoute } from './snapshotRoute'
 import { watchTimelineRowSweep } from './sweep'
 import { createContextTimelineDefinition } from './timeline'
@@ -50,7 +49,6 @@ export function apply(ctx: Context, config: Config): void {
   ctx.effect(() => () => { catalog.dispose() }, 'dsh-context: catalog cache')
   watchVersionChannel(ctx, catalog)
   watchBalanceChannel(ctx, harnessVersion ?? '0.0.0')
-  watchRecomChannel(ctx)
   watchSkillCatalog(ctx)
   watchFleetChannel(ctx, coldReads)
   watchAttachmentChannel(ctx, coldReads)
