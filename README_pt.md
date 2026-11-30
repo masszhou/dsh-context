@@ -194,7 +194,7 @@ A faixa de resumo conta agentes, agentes em execução, itens de trabalho e mens
 
 ### 🕸 Rede de agentes — o retrato da família
 
-O agente atual, seus pais e cada subagente — um cartão por agente: seu título, o tamanho do contexto ao vivo e a ocupação da janela, uma barra de composição, e há quanto tempo está em execução e quantos passos deu. As arestas saem de cada pai na cor da linhagem — passe o mouse sobre um cartão para iluminar toda a sua cadeia e ler o detalhamento completo na faixa de detalhes; clique em um nó para destacá-lo. Agentes em execução respiram com um pulso verde na aresta de entrada e giram o próprio indicador rotativo do harness ao lado do título, que se assenta no mesmo ponto verde que a lista de subagentes do cabeçalho usa quando o trabalho termina; painéis estreitos dobram a família em linhas organizadas — nunca uma barra de rolagem horizontal.
+O agente atual, seus pais e cada subagente — um cartão por agente: seu título, seu provedor e modelo, o tamanho do contexto ao vivo e a ocupação da janela, uma barra de composição, e há quanto tempo está em execução e quantos passos deu. As arestas saem de cada pai na cor da linhagem — passe o mouse sobre um cartão para iluminar toda a sua cadeia e ler o detalhamento completo na faixa de detalhes; clique em um nó para destacá-lo. Agentes em execução respiram com um pulso verde na aresta de entrada e giram o próprio indicador rotativo do harness ao lado do título, que se assenta no mesmo ponto verde que a lista de subagentes do cabeçalho usa quando o trabalho termina; painéis estreitos dobram a família em linhas organizadas — nunca uma barra de rolagem horizontal.
 
 ### 🛰 Colaboração entre agentes — a família em uma única linha do tempo
 

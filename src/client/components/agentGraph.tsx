@@ -17,6 +17,7 @@ import {
   AGENT_CARD_COMPACT_H,
   AGENT_CARD_H,
   LEAD_HUE,
+  agentModelLabelOf,
   barSegments,
   familyHue,
   fmtDurationCompact,
@@ -47,7 +48,7 @@ export interface AgentGraphProps {
 }
 
 const STAGGER_CAP = 8
-const STAGE_H = 560
+const STAGE_H = 610
 const GRAPH_OVERSCAN = 320
 const GRAPH_WINDOW_SEED = 60
 
@@ -412,6 +413,7 @@ function AgentCard(props: CardProps): ReactElement {
   const meta: string[] = []
   if (node.durationMs !== null) meta.push(fmtDurationCompact(node.durationMs))
   if (node.requests > 0) meta.push(props.t('agents.steps', { n: node.requests }))
+  const model = agentModelLabelOf(node)
   const selectable = props.onSelect !== undefined
   const cls = 'lc-agent-card animate-lc-agent-in motion-reduce:animate-none'
     + (node.isCurrent ? ' lc-agent-self' : '')
@@ -447,6 +449,7 @@ function AgentCard(props: CardProps): ReactElement {
         {node.isCurrent ? <span className="lc-agents-badge lc-agent-self-badge">{props.t('agents.self')}</span> : null}
       </div>
       {props.memberName !== undefined ? <div className="lc-agent-duty" title={node.label}>{node.label}</div> : null}
+      {model !== undefined ? <div className="lc-agent-model" title={model}>{model}</div> : null}
       <div className="lc-agent-metric">
         <span className="lc-agent-tokens">{metricBits.length > 0 ? metricBits.join(' · ') : '—'}</span>
       </div>

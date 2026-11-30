@@ -14,7 +14,6 @@ import { settledVariantOf, type CommsRow, type FleetDelegationRow } from '../fle
 import type { FleetTeam, FleetTeamTask } from '../fleetTeam'
 import { fmt, fmtTime } from '../format'
 import { formatCost, type CostCurrency } from '../cost'
-import { modelLabelOf } from '../agentTree'
 import { IconChevronDown } from '../primitives'
 import {
   layoutPulse,
@@ -357,7 +356,7 @@ export const PulseTimeline = memo(function PulseTimeline(props: PulseTimelinePro
                 const count = trafficAt.get(lane.id) ?? 0
                 const navigable = !agent.self && agent.role !== 'other'
                 const stats = statsAt.get(lane.id)
-                const model = stats?.model !== undefined ? modelLabelOf(stats.model, stats.effort) : undefined
+                const model = stats?.modelLabel
                 const usage = [
                   stats !== undefined && stats.tokens > 0 ? t('fleet.pulse.laneTokens', { n: fmt(stats.tokens) }) : null,
                   stats !== undefined && stats.cost !== null ? formatCost(stats.cost, props.currency) : null,

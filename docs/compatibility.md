@@ -2,7 +2,7 @@
 
 Rules dsh-context holds on every supported `@deepseek-ai/dsh` release, and the evidence for each. Unmarked paths are in this repo; `dsh:` paths are in the harness tree read at the staged baseline tag (`dsh-v0.2.0-rc.2`, `dsh-v0.2.1-rc.2`, `dsh-v0.2.2-rc.1`, `dsh-v0.2.3-alpha.3`) unless another tag is named. A `.../` prefix continues the preceding path's directory. Source wins over this page.
 
-Last verified: **2026-11-29** (dsh-context `0.88.0`; dsh floors `0.2.0-rc.2`, `0.2.1-rc.2`, `0.2.2-rc.1`, plus the staged `0.2.3-alpha.3` release and the `0.2.1-rc.2`…`rc.5` and `0.2.2` diffs, read at `master` = `dsh-v0.2.3-alpha.3`).
+Last verified: **2026-11-30** (dsh-context `0.88.0`; dsh floors `0.2.0-rc.2`, `0.2.1-rc.2`, `0.2.2-rc.1`, plus the staged `0.2.3-alpha.3` release and the `0.2.1-rc.2`…`rc.5` and `0.2.2` diffs, read at `master` = `dsh-v0.2.3-alpha.3`).
 
 ## 1 · Supported set
 
@@ -101,6 +101,7 @@ Last verified: **2026-11-29** (dsh-context `0.88.0`; dsh floors `0.2.0-rc.2`, `0
 
 - **Limitation — complete prompt sections:** a deployment registering a `complete` system-prompt section keeps only that section; `promptPrefix`/`promptSuffix` are dropped. (dsh: `packages/core/system-prompt/src/index.ts`)
 - **Limitation — settlement split:** an unmarked provider diagnostic appended after the closing text stays inside the closing report, and an unknown summary renders raw. (dsh: `packages/subagent/subagent/src/continuation-messages.ts`; `src/host/fleet.ts`)
+- **Limitation — provider and model on fleet agents:** the `provider · model` line reads the agent's own folded `request/header` / `request/context`, which only the dsh agent loop appends. External runs (`subagent-codex`, `subagent-claude-code`, `subagent-acp`) are catalog rows of mode `external` without a session log, so they show neither; a spawned child shows nothing before its first request. (`src/host/fold.ts`, `src/client/agentTree.ts`; dsh: `packages/core/agent-loop/src/agent.ts`, `packages/subagent/subagent/src/catalog.ts`)
 - **Limitation — React 19 browser pass:** the shell seeds React 18 through `0.2.3-alpha.2` and React 19 from `0.2.3-alpha.3`, so the peer range admits both majors (`^18.3.1 || ^19.3.1`) while this build's dev dependencies and tests stay on 18. No `0.2.3-alpha.3` browser run is recorded yet; that pass is a manual release gate, not part of `pnpm test`. (dsh: `dsh-v0.2.3-alpha.3:packages/client/web/package.json` `react`, `packages/client/web/src/platform.ts` `PLATFORM_MODULES`)
 
 ## 6 · Projection cache

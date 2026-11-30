@@ -34,6 +34,19 @@ describe('AgentGraph — degrade arms', () => {
 })
 
 describe('AgentGraph — the family tree', () => {
+  test('a card names its provider and model, and stays silent while none is known', async () => {
+    const byId = family() as Record<string, { projectionValues: Record<string, unknown> }>
+    byId.worker.projectionValues.contextTimeline = {
+      ...timeline(800, 5) as Record<string, unknown>, provider: 'openrouter', model: 'deepseek-v4-flash', reasoningEffort: 'high',
+    }
+    const m = await mount(h(makeView(new FakeSessions(byId)), { sessionId: 'root', self: selfStats() }))
+    const model = query(query(m.container, '[data-agent="worker"]'), '.lc-agent-model')
+    assert.equal(model.textContent, 'openrouter · deepseek-v4-flash (high)')
+    assert.equal(model.getAttribute('title'), 'openrouter · deepseek-v4-flash (high)')
+    assert.equal(queryAll(query(m.container, '[data-agent="done"]'), '.lc-agent-model').length, 0)
+    await m.unmount()
+  })
+
   test('renders cards, chips, links, inspector, and the legend', async () => {
     const face = new FakeSessions(family())
     const View = makeView(face)
@@ -751,7 +764,7 @@ describe('AgentGraph — viewport windowing', () => {
       assert.ok(visible < 70, 'the measured stage bounds the cards')
       assert.ok(query(m.container, '[data-agent="step-0"]') !== null)
       assert.equal(queryAll(m.container, '[data-agent="step-60"]').length, 0)
-      scrollTop = 10600
+      scrollTop = 11500
       await act(async () => { stage.dispatchEvent(new Event('scroll')) })
       await act(async () => { for (const frame of frames.splice(0)) frame(0) })
       assert.ok(query(m.container, '[data-agent="step-60"]') !== null, 'a deep card appears after scrolling')

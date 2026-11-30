@@ -181,11 +181,11 @@ describe('AgentInspector — the fleet-detail sections', () => {
 
   test('descriptor and prompt render off the landed detail; the config line dedupes the model; the reply carries its clock', async () => {
     const m = await mount(h(AgentInspector, propsOf({
-      node: nodeOf('w1', { model: 'deepseek-flash', reasoningEffort: 'max' }),
+      node: nodeOf('w1', { provider: 'deepseek-official', model: 'deepseek-flash', reasoningEffort: 'max' }),
       detail: { detail: DETAIL },
     })))
     const el = query(m.container, '.lc-inspector')
-    assert.ok(text(el).includes('deepseek-flash (max) · fork · deepseek-v4 · careful reviewer'))
+    assert.ok(text(el).includes('deepseek-official · deepseek-flash (max) · fork · deepseek-v4 · careful reviewer'))
     assert.ok(text(el).includes('Review the diff carefully.'))
     assert.equal(queryAll(el, '.lc-inspector-btn').length, 1, 'only the open button')
     await m.unmount()

@@ -4,6 +4,7 @@ import { describe, test } from 'vitest'
 import {
   AGENT_CARD_H,
   agentDurationOf,
+  agentModelLabelOf,
   agentForestOf,
   agentIdentityOf,
   agentRowOf,
@@ -27,7 +28,7 @@ import { mergeCostUsage } from '../../src/shared/pricing'
 import type { ContextTimeline, SessionCostRead, SessionCostUsage } from '../../src/shared/types'
 import { row, snap, timeline } from './helpers/agentTreeFixtures'
 
-const LEVEL = 180
+const LEVEL = AGENT_CARD_H + 64
 
 describe('agentRowOf', () => {
   test('rejects non-records and re-proves every field', () => {
@@ -113,7 +114,7 @@ describe('agentStatsOf', () => {
   test('timeline rows produce a full headline; a malformed usage degrades billed to null', () => {
     const cost: SessionCostUsage = { 'deepseek-official': { 'deepseek-v4-flash': { peak: { uncached: 1, cacheRead: 2, cacheWrite: 0, output: 3 } } } }
     const stats = agentStatsOf({
-      contextTimeline: { ...timeline(500, 3), cost, model: 'deepseek-flash', reasoningEffort: 'max' },
+      contextTimeline: { ...timeline(500, 3), cost, provider: 'deepseek-official', model: 'deepseek-flash', reasoningEffort: 'max' },
       contextPressure: { projectedTokens: 800, contextWindow: 1000 },
       contextBreakdown: { systemTokens: 10, toolsTokens: 20, messageTokens: 470 },
       tokenUsage: { uncachedInputTokens: 100, outputTokens: 50, cacheReadTokens: 30, cacheWriteTokens: 20 },
@@ -131,9 +132,13 @@ describe('agentStatsOf', () => {
     assert.deepEqual(stats.costUsage, cost)
     assert.equal(stats.durationMs, 2000)
     assert.deepEqual(stats.identity, { mode: 'continuable', label: 'helper' })
+    assert.equal(stats.provider, 'deepseek-official')
     assert.equal(stats.model, 'deepseek-flash')
     assert.equal(stats.reasoningEffort, 'max')
+    assert.equal(agentModelLabelOf(stats), 'deepseek-official · deepseek-flash (max)')
     const bare = agentStatsOf({ contextTimeline: timeline(100, 1) })
+    assert.equal(bare.provider, undefined)
+    assert.equal(agentModelLabelOf(bare), undefined)
     assert.equal(bare.model, undefined)
     assert.equal(bare.reasoningEffort, undefined)
   })
@@ -180,7 +185,7 @@ describe('agentSelfOf', () => {
 
   test("the view's own projections fill every figure, with the head's step tally over the served records", () => {
     const self = agentSelfOf(
-      { ...timeline(500, 3), cost: COST, timing: TIMING, counts: { turns: 1, steps: 9, injects: 0, compactions: 0, prunes: 0 } },
+      { ...timeline(500, 3), cost: COST, timing: TIMING, counts: { turns: 1, steps: 9, injects: 0, compactions: 0, prunes: 0 }, provider: 'p', model: 'm', reasoningEffort: 'high' },
       { projectedTokens: 800, contextWindow: 1000 },
       { systemTokens: 10, toolsTokens: 20, messageTokens: 470 },
       USAGE,
@@ -191,6 +196,7 @@ describe('agentSelfOf', () => {
     assert.equal(self.requests, 9, 'the precomputed tally leads the records')
     assert.deepEqual(self.costUsage, COST)
     assert.equal(self.durationMs, TIMING.wallMs, 'a top-level session has no subagent timing: its own wall time stands in')
+    assert.equal(agentModelLabelOf(self), 'p · m (high)')
   })
 
   test('absent projections and a zero wall time degrade to null, never a fabricated figure', () => {
@@ -200,6 +206,7 @@ describe('agentSelfOf', () => {
     assert.equal(bare.requests, 3, 'no tally on the wire value: the served records count')
     assert.equal(bare.costUsage, null)
     assert.equal(bare.durationMs, null)
+    assert.equal(agentModelLabelOf(bare), undefined)
     assert.equal(agentSelfOf({ ...timeline(500, 3), timing: { ...TIMING, wallMs: 0 } }, null, null, null).durationMs, null)
   })
 })
@@ -224,13 +231,14 @@ describe('agentForestOf', () => {
     assert.deepEqual(synth.edges, [])
     const head = { tokens: 9, window: 10, pct: 90, parts: [] }
     const selfCost: SessionCostUsage = { p: { m: { peak: { uncached: 5, cacheRead: 0, cacheWrite: 0, output: 0 } } } }
-    const forest = agentForestOf(snap({}), 's1', { head, billed: 7, requests: 4, costUsage: selfCost, durationMs: 9000 })
+    const forest = agentForestOf(snap({}), 's1', { head, billed: 7, requests: 4, costUsage: selfCost, durationMs: 9000, provider: 'p', model: 'm' })
     assert.ok(forest !== null)
     assert.equal(forest.nodes[0].head, head)
     assert.equal(forest.nodes[0].billed, 7)
     assert.equal(forest.nodes[0].requests, 4)
     assert.deepEqual(forest.nodes[0].costUsage, selfCost)
     assert.equal(forest.nodes[0].durationMs, 9000)
+    assert.equal(agentModelLabelOf(forest.nodes[0]), 'p · m', 'the current agent names its own provider and model')
     const rowCost: SessionCostUsage = { p: { m: { off: { uncached: 0, cacheRead: 0, cacheWrite: 0, output: 9 } } } }
     const withRow = agentForestOf(
       snap({
@@ -800,10 +808,10 @@ describe('layoutForest', () => {
     assert.equal(naturalPoint.get('a')?.x, 116)
     assert.equal(naturalPoint.get('b')?.x, 348)
     assert.equal(naturalPoint.get('root')?.y, 32)
-    assert.equal(naturalPoint.get('a')?.y, 168)
-    assert.equal(naturalPoint.get('g')?.y, 304)
-    assert.equal(natural.links.find(l => l.to === 'g')?.y1, 260)
-    assert.equal(natural.height, 420)
+    assert.equal(naturalPoint.get('a')?.y, 181)
+    assert.equal(naturalPoint.get('g')?.y, 330)
+    assert.equal(natural.links.find(l => l.to === 'g')?.y1, 286)
+    assert.equal(natural.height, 459)
 
     const band = layoutForest(forestOf([['root'], ['a', 'root'], ['b', 'root'], ['c', 'root']]), 400, true)
     const bandPoint = new Map(band.points.map(p => [p.id, p]))
@@ -812,10 +820,10 @@ describe('layoutForest', () => {
     assert.equal(bandPoint.get('a')?.x, 100)
     assert.equal(bandPoint.get('b')?.x, 300)
     assert.equal(bandPoint.get('c')?.x, 200)
-    assert.equal(bandPoint.get('a')?.y, 168)
-    assert.equal(bandPoint.get('c')?.y, 304)
-    assert.equal(band.links.find(l => l.to === 'c')?.y1, 124)
-    assert.equal(band.height, 420)
+    assert.equal(bandPoint.get('a')?.y, 181)
+    assert.equal(bandPoint.get('c')?.y, 330)
+    assert.equal(band.links.find(l => l.to === 'c')?.y1, 137)
+    assert.equal(band.height, 459)
   })
 })
 

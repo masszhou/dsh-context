@@ -236,6 +236,7 @@ describe('MissionPulse boundary parties', () => {
         durationMs: null,
         identity: null,
         requests: 0,
+        provider: 'deepseek-official',
         model: 'deepseek-flash',
         reasoningEffort: 'low',
       }],
@@ -303,7 +304,7 @@ describe('MissionPulse boundary parties', () => {
     assert.ok(text(detail).includes(kit.t('fleet.tasks.reply')))
     assert.ok(text(detail).includes('Restore the old board.'))
     assert.ok(text(detail).includes('Board restored.'))
-    assert.ok(text(detail).includes('deepseek-flash (low)'))
+    assert.equal(query(detail, '.lc-pulse-work-agent-model').getAttribute('title'), 'deepseek-official · deepseek-flash (low)')
     await click(query(mounted.container, '[data-work-phase="completed"]'))
     assert.equal(queryAll(mounted.container, '.lc-pulse-work-item').length, 1)
     await click(query(mounted.container, '[data-task-chip]'))
@@ -676,6 +677,7 @@ describe('MissionPulse boundary parties', () => {
     const forest: AgentForest = {
       nodes: [
         node('child', {
+          provider: 'deepseek-official',
           model: 'deepseek-flash',
           reasoningEffort: 'high',
           billed: 12_300,
@@ -692,7 +694,7 @@ describe('MissionPulse boundary parties', () => {
     ], forest))
     await until(() => text(query(mounted.container, '[data-lane-label="child"]')).includes('$0.15'), 'lane cost never priced')
     const child = text(query(mounted.container, '[data-lane-label="child"]'))
-    assert.ok(child.includes('deepseek-flash (high)'))
+    assert.ok(child.includes('deepseek-official · deepseek-flash (high)'))
     assert.ok(child.includes('12.3k tokens'))
     assert.ok(child.includes('0 tasks · 1 events'))
     const plain = text(query(mounted.container, '[data-lane-label="plain"]'))
