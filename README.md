@@ -1,12 +1,19 @@
-![Social preview](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/social-preview.png)
-
 # dsh-context
 
-[简体中文](https://github.com/bowenliang123/dsh-context/blob/main/README.md) · [English](https://github.com/bowenliang123/dsh-context/blob/main/README_en.md) · [日本語](https://github.com/bowenliang123/dsh-context/blob/main/README_ja.md) · [Español](https://github.com/bowenliang123/dsh-context/blob/main/README_es.md) · [Français](https://github.com/bowenliang123/dsh-context/blob/main/README_fr.md) · [Deutsch](https://github.com/bowenliang123/dsh-context/blob/main/README_de.md) · [Русский](https://github.com/bowenliang123/dsh-context/blob/main/README_ru.md) · [Português](https://github.com/bowenliang123/dsh-context/blob/main/README_pt.md)
+[简体中文](README.md) · [English](README_en.md) · [日本語](README_ja.md) · [Español](README_es.md) · [Français](README_fr.md) · [Deutsch](README_de.md) · [Русский](README_ru.md) · [Português](README_pt.md)
 
-[![NPM Downloads](https://img.shields.io/npm/d18m/dsh-context?logo=npm&logoColor=red&label=npm%20downloads)](https://www.npmjs.com/package/dsh-context)
-[![GitHub stars](https://img.shields.io/github/stars/bowenliang123/dsh-context?style=social)](https://github.com/bowenliang123/dsh-context)
-[![dshfind](https://dshfind.com/api/badge/bowenliang123/dsh-context)](https://dshfind.com/en/plugins/bowenliang123/dsh-context?ref=badge)
+## 本 Fork 的变动
+
+本仓库是 [bowenliang123/dsh-context](https://github.com/bowenliang123/dsh-context) 的 Fork（基于 v0.88.0），改动如下：
+
+- **移除广告** — 删除推介（Sponsor）卡片、远程广告列表及其点击跳转。
+- **移除余额查询** — 不再读取 DeepSeek API Key 和账号钱包；余额胶囊与“余额来源”设置一并移除。
+- **移除更新检查** — 不再访问 npm registry，也不再提示更新。
+- **唯一的外部请求** — host 获取 [models.dev](https://models.dev) 价格表用于成本估算，这是 host 发出的唯一外部请求。
+- **Markdown 图片防护** — 含图片的文本默认以原始文本显示，选择 Markdown 后才加载其中的图片。
+- **缓存仅本人可读** — 缓存目录以 `0700`、缓存文件以 `0600` 创建。
+- **Fleet 显示服务商** — Agent 卡片、详情条、跨 Agent 协作泳道和任务的归属 Agent 显示 `服务商 · 模型 (effort)`。
+- **仅支持源码安装** — 不发布到 npm，见下方“安装 / 更新”。
 
 **适用于 Agent 上下文洞察与管理的最佳 [DeepSeek Harness 插件](https://www.deepseek.com/harness/)。**
 
@@ -14,7 +21,7 @@
 
 > 获得 DeepSeek Harness 团队成员 [@tianyicui](https://github.com/tianyicui) 和 [@turtle1999](https://github.com/turtle1999) 推荐并加星——参见 [X 上的这条帖子](https://x.com/tianyi/status/2105256532657267119)。
 
-[`dsh-context`](https://www.npmjs.com/package/dsh-context) 提供完整的上下文生命周期管理功能。
+`dsh-context` 提供完整的上下文生命周期管理功能。
 - **上下文洞察页面** — 跨会话总览，作为一级侧边栏面板（与 Plugins 和 Automation tasks 并列）：包含 7 天 Token/成本使用图表的 KPI 栏、活动热力图、汇总组成环形图，以及可筛选并可直接跳转至任一会话的会话卡片。
 - **Context 标签页** — DeepSeek Harness 上下文统计、组成、时间线、事件、消息和命令执行的 UI 上下文仪表板。
 - **Fleet 标签页** — Agent 家族专属页面：当前 Agent、它的父级，以及每个子 Agent 各自显示为一张实时卡片。
@@ -23,31 +30,31 @@
 
 ▶️ **4 分钟视频导览** — [在 Bilibili 观看](https://www.bilibili.com/video/BV1bn4K6TEEV/)。
 
-[![dsh-context 与 DeepSeek Harness：上下文组成、演进与多 Agent 团队](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/video-cover.jpg)](https://www.bilibili.com/video/BV1bn4K6TEEV/)
+[![dsh-context 与 DeepSeek Harness：上下文组成、演进与多 Agent 团队](docs/video-cover.jpg)](https://www.bilibili.com/video/BV1bn4K6TEEV/)
 
 ## 安装 / 更新
 
-### 在 DeepSeek Harness 网页版或桌面版中安装
+`dsh-context` 仅支持从源码安装，本 Fork 不发布到 npm。请勿安装 npm 上名为 `dsh-context` 的包，那是上游版本。
 
-在 **Add plugin** 向导的搜索框中填写 `dsh-context`，然后点击 **Install**：
-
-![Add_plugin_wizard](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/add-plugin-wizard.png)
-
-### 使用 `dsh` CLI 安装
-
-从 [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh) 安装 [`dsh-context`](https://www.npmjs.com/package/dsh-context) 插件：
+环境要求：[DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh)（`dsh`）、Node.js 22.19+ 或 24+，以及 pnpm。
 
 ```sh
-dsh plugin --profile web add dsh-context
+git clone https://github.com/masszhou/dsh-context.git
+cd dsh-context
+pnpm install
+pnpm run build
+pnpm run register
 ```
 
-或更新 `dsh-context` 插件：
+`pnpm run build` 构建插件，`pnpm run register` 把当前目录添加到 `web` profile（即 `dsh plugin --profile web add .`）。然后使用 `dsh web` 启动 Web UI。
+
+更新时拉取代码并重新构建，再重启 `dsh web`：
 
 ```sh
-dsh plugin --profile web update dsh-context@latest
+git pull
+pnpm install
+pnpm run build
 ```
-
-然后使用 `dsh web` 启动 Web UI。无需构建，也无需重启。
 
 ## 使用方法
 
@@ -65,7 +72,7 @@ dsh plugin --profile web update dsh-context@latest
 
 点击侧边栏面板列表中的 **Context Insights / 上下文洞察**（与 **Plugins** 和 **Automation tasks** 位于同一层级），页面便会作为完整的中央栏面板打开：
 
-![The Context Insights page](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-dashboard.png)
+![The Context Insights page](docs/context-dashboard.png)
 
 | 区块 | 解答的问题 |
 | --- | --- |
@@ -83,7 +90,7 @@ dsh plugin --profile web update dsh-context@latest
 
 打开任意会话并点击 **Context / 上下文** 标签页：
 
-![Context panel overview](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-overview.png)
+![Context panel overview](docs/context-overview.png)
 
 | 卡片 | 解答的问题 |
 | --- | --- |
@@ -106,20 +113,20 @@ dsh plugin --profile web update dsh-context@latest
 ### Context Stats
 
 #### Token Stats 和 Timing Stats
-![Token_Stats_and_Timing_Stats](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/token-stats-and-timing-stats.png)
+![Token_Stats_and_Timing_Stats](docs/token-stats-and-timing-stats.png)
 
 #### Context Stats
-![Context_Stats](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-stats.png)
+![Context_Stats](docs/context-stats.png)
 
 ### 🧱 当前上下文 — 此刻上下文窗口中的内容
 
-![Current Context card](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/current-context.png)
+![Current Context card](docs/current-context.png)
 
 六种颜色的堆叠条，以模型的完整窗口为基准（末尾两个带斜线的区域 = 自动压缩预留空间：先是其余量，再是请求预留的输出窗口）：系统提示词、工具定义、用户消息、注入上下文、助手回复、工具结果——每项都显示约略 Token 数和占比。当对话开始退化时，可以在这里看到*具体是哪部分*导致的。
 
 ### 📈 上下文时间线 — 按轮次或步骤查看上下文的增长与演变
 
-![Context Timeline with the step brief](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-timeline.png)
+![Context Timeline with the step brief](docs/context-timeline.png)
 
 每个模型请求对应一根堆叠柱——比按消息划分更细，因此可以逐轮观察窗口的增长：
 
@@ -127,7 +134,7 @@ dsh plugin --profile web update dsh-context@latest
 - **事件旗标** — 压缩、剪枝、技能注入、子智能体创建、智能体交互与模型切换，目标创建/完成、待办新增/完成、用户提问、团队任务创建/完成，以及耗时最长/新增上下文最多，都以各自的图标旗标落在对应步骤；虚线旗杆直达底部，悬停读数、点击跳到该步。总览模式把相邻事件折叠为一枚聚合旗标，点击直接回到该步。
 - **按你的方式阅读** — 可选择 **Step / Turn** 粒度、**Total**（累计组成）或 **Delta**（每个请求的有符号变化），并可横向滚动查看整个会话。在 Delta 模式中，增长会堆叠在基线上方，压缩则会向下延伸：
 
-![Context Timeline in Delta mode](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/history-delta.png)
+![Context Timeline in Delta mode](docs/history-delta.png)
 
 - **总览** — 一个开关即可将整个会话（步骤或轮次）压缩到面板宽度内，形成连续的堆叠带：一眼查看每次压缩造成的下降和组成变化，无需额外加载内容。滚轮以光标为中心横向放大，Shift+滚轮或横向手势平移，×N 徽标一键恢复适应宽度。标记显示四分位点和完整范围；悬停可浏览读数，悬停某条分类带可将该分类整条点亮，点击会固定步骤并在上下文浏览器中展开该分类（与 DNA 模式和 Adaptive 互斥）。
 - **悬停和固定** — 悬停可即时查看提示信息；点击可固定完整明细，并在估算值旁显示服务商报告的 **Actual Prompt / Output / Cache**。
@@ -139,19 +146,19 @@ dsh plugin --profile web update dsh-context@latest
 
 - **每种工具由谁提供** — 每行工具定义都带有尽力识别的来源标签：`tool-*` 表示一方软件包，`dsh-*` 表示功能软件包，`mcp:<server>` 表示代理，或显示由 `tools.register()` 实时监控的确切插件。可按**大小 / 名称**排序，并通过每个类别各自的可搜索字段进行筛选：
 
-![Tool schemas with source chips, filter, and sort](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-tools.png)
+![Tool schemas with source chips, filter, and sort](docs/context-browser-tools.png)
 
 - **按类型筛选助手回复** — 助手类别的搜索框包含 **Thinking / Tools / Answer** 标签，每个标签显示当前搜索结果中该类型的回复数（一次回复可包含多种类型）；点击某个标签即可只保留匹配的回复，再次点击可清除筛选：
 
-![Assistant replies with kind filter chips](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-assistant-kinds.png)
+![Assistant replies with kind filter chips](docs/context-browser-assistant-kinds.png)
 
 - **展开工具结果可查看完整调用** — 工具名称、参数及其 **OK/error** 状态，以及带行数和 **Raw / Markdown** 切换的结果正文：
 
-![A tool result expanded with Raw/Markdown toggle](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-tool-result.png)
+![A tool result expanded with Raw/Markdown toggle](docs/context-browser-tool-result.png)
 
 - **附件按顺序显示为卡片** — 消息中的 `image` 和 `file` 区块会按消息中的顺序排列在一起，每个区块对应一张卡片：图片显示缩略图、尺寸、存储大小和 DeepSeek 官方图像 Token 估算；其他文件显示类型图标、扩展名和存储大小。点击一次即可在 dsh 自带的预览栏中打开附件（支持 Markdown、代码、PDF、Office 和图片查看器），并使用文件的真实名称：
 
-![Image attachment cards with their dimensions, stored size, and token estimate](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-images.png)
+![Image attachment cards with their dimensions, stored size, and token estimate](docs/context-browser-images.png)
 
 - **与上一轮对比** — 各类别的有符号差异徽标（`+N` 项、`±Nk` Token）让你一眼看出某轮新增或回收了什么。压缩前的旧步骤会从已移除消息存档中重建；若某步骤的组成仅为近似值，卡片会明确说明。
 
@@ -159,13 +166,13 @@ dsh plugin --profile web update dsh-context@latest
 
 ### ⚡ 上下文事件 — 上下文窗口何时以及为何发生变化
 
-![Context Events with a compaction](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-events.png)
+![Context Events with a compaction](docs/context-events.png)
 
 每次注入、压缩、清理、模型切换和计划模式切换都会记录，并标注其来源（指令文件、插件 ID、技能名称）、Token 净变化量（压缩事件会显示回收量）、轮次 / 步骤和时间。**全部 / 注入 / 压缩 / 剪枝 / 切换模型** 标签可单选按类型筛选日志，每个标签都显示整个会话的对应事件总数。
 
 ### 📁 文件活动 — Agent 对文件做了什么
 
-![File Activity](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/file-activity.png)
+![File Activity](docs/file-activity.png)
 
 每个被操作的文件显示一行——读取、写入或搜索；数据会汇总至时间线图中所选的步骤：
 
@@ -178,7 +185,7 @@ dsh plugin --profile web update dsh-context@latest
 
 ### 🖥️ 命令执行 — Agent 跑了什么
 
-![Command Executions](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/command-executions.png)
+![Command Executions](docs/command-executions.png)
 
 每次 Shell 和代码执行的状态、墙钟耗时与步骤定位，附带会话摘要、值得注意的快捷入口和程序分布。值得注意的事项与程序分布始终保持全局，只有搜索与状态筛选在收窄右侧列表。左侧每次点击都会把对应视角写入过滤框：点击程序会填入名称并高亮该行，再次点击则同时清除两者——过滤框始终反映当前生效的筛选。
 
@@ -186,7 +193,7 @@ dsh plugin --profile web update dsh-context@latest
 
 打开任意会话，点击 **编队** Tab（**上下文** 右侧）——在一个独立页面查看 Agent 家族：顶部摘要条，下方是 **Agent 网络** 与 **跨 Agent 协作**，再往下是 **协作任务** 与 **事件检查**。
 
-![6 个 Agent 的编队总览：编队摘要、Agent 网络、跨 Agent 协作、协作任务与事件检查](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/fleet-overview.png)
+![6 个 Agent 的编队总览：编队摘要、Agent 网络、跨 Agent 协作、协作任务与事件检查](docs/fleet-overview.png)
 
 摘要条统计 Agent 数、运行中、工作项与消息；在关系图或泳道中选中某个 Agent，协作视图会收窄到该成员，页面始终只回答一个成员的情况。
 
@@ -212,11 +219,11 @@ dsh plugin --profile web update dsh-context@latest
 
 输入 `/context`（或从 `/` 菜单中选择），然后按 Enter：
 
-![Slash menu with the context command](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-command-entry.png)
+![Slash menu with the context command](docs/context-command-entry.png)
 
 居中对话框会显示 **Current Composition** 卡片和 **Context browser**——与标签页相同的组成条、逐步选择器和 `vs previous turn` 差异徽标：
 
-![The /context modal](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-command.png)
+![The /context modal](docs/context-command.png)
 
 ## ⚙️ 设置
 
@@ -226,7 +233,7 @@ dsh plugin --profile web update dsh-context@latest
 
 上下文洞察的时间范围预设按钮会把选择写回为默认值；其余图表和卡片中的切换项仅对当前视图生效，不会覆盖已保存的偏好设置。
 
-![The Context settings card](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/settings.png)
+![The Context settings card](docs/settings.png)
 
 ## 注意事项
 
@@ -237,7 +244,7 @@ dsh plugin --profile web update dsh-context@latest
 
 ## 喜欢它？
 
-如果 `dsh-context` 帮你了解 Agent 正在携带哪些内容，欢迎在 [GitHub](https://github.com/bowenliang123/dsh-context) 点亮 ⭐——也欢迎提交 issue / PR！
+如果 `dsh-context` 帮你了解 Agent 正在携带哪些内容，欢迎在 [GitHub](https://github.com/masszhou/dsh-context) 点亮 ⭐——也欢迎提交 issue / PR！
 
 ## 许可证
 
