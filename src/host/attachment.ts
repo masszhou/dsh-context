@@ -103,7 +103,7 @@ async function imageAliasOf(store: AttachmentStoreFace | undefined, ref: Attachm
   if (directory === null) return null
   const alias = join(directory, basename(dirname(objectPath)), basename(objectPath), name)
   try {
-    await mkdir(dirname(alias), { recursive: true })
+    await mkdir(dirname(alias), { recursive: true, mode: 0o700 })
     try {
       await link(objectPath, alias)
     } catch (err) {

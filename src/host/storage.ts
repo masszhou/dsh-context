@@ -19,9 +19,9 @@ export interface AtomicFs {
 
 export const NODE_ATOMIC_FS: AtomicFs = {
   mkdir: async (path) => {
-    await mkdir(path, { recursive: true })
+    await mkdir(path, { recursive: true, mode: 0o700 })
   },
-  writeFile: (path, data) => writeFile(path, data, 'utf8'),
+  writeFile: (path, data) => writeFile(path, data, { encoding: 'utf8', mode: 0o600 }),
   rename: (from, to) => rename(from, to),
 }
 

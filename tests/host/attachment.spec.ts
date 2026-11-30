@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, test, afterEach } from 'vitest'
-import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import path, { basename, join } from 'node:path'
+import path, { basename, dirname, join } from 'node:path'
 import { ATTACHMENT_ROUTE, makePreviewSweeper, PREVIEWS_MAX_DIRS, PREVIEWS_TTL_MS, referencedAttachmentOf, imagePreviewNameOf, watchAttachmentChannel } from '../../src/host/attachment'
 import { type ColdReadGate } from '../../src/host/coldRead'
 import { connectionOf, fakeCtx, observing, OPEN_GATE, postJson, SKIP_GATE, type FakeCtx, type FakeRoute } from './helpers/ctx'
@@ -241,6 +241,7 @@ describe('watchAttachmentChannel image aliases', () => {
     const path = (r.value as { path: string }).path
     assert.equal(path, join(home, 'cache', 'dsh-context', 'previews', 'ab', basename(objectPath), 'result-image.jpg'))
     assert.equal(readFileSync(path, 'utf8'), 'image-bytes', 'the link shares the stored bytes')
+    if (process.platform !== 'win32') assert.equal(statSync(dirname(path)).mode & 0o777, 0o700, 'the preview directory is owner-only')
     const again = await call(captured, { sessionId: 's1', attachmentId: 'sha256:i1' })
     assert.deepEqual(again.value, { path })
   })

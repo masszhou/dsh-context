@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -318,6 +318,11 @@ describe('catalog price cache', () => {
         () => existsSync(join(home, 'storages', 'dsh-context', PRICE_BOOK_FILE)) || undefined,
         'the default cache path never wrote',
       )
+      if (process.platform !== 'win32') {
+        const directory = join(home, 'storages', 'dsh-context')
+        assert.equal(statSync(directory).mode & 0o777, 0o700, 'the storage directory is owner-only')
+        assert.equal(statSync(join(directory, PRICE_BOOK_FILE)).mode & 0o777, 0o600, 'the cache file is owner-only')
+      }
       service.dispose()
     } finally {
       if (previous === undefined) delete process.env.DSH_HOME
