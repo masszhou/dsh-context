@@ -5,7 +5,6 @@ import { watchVersionChannel } from './versionRoute'
 import { createCostSource } from './cost'
 import { watchAttachmentChannel } from './attachment'
 import { createToolAttribution } from './attribution'
-import { watchBalanceChannel } from './balance'
 import { watchActivityBackfill } from './backfill'
 import { makeColdReadGate } from './coldRead'
 import { watchCommandPageChannel } from './commandPages'
@@ -48,7 +47,6 @@ export function apply(ctx: Context, config: Config): void {
   const harnessVersion = detectHarnessVersion(ctx)
   ctx.effect(() => () => { catalog.dispose() }, 'dsh-context: catalog cache')
   watchVersionChannel(ctx, catalog)
-  watchBalanceChannel(ctx, harnessVersion ?? '0.0.0')
   watchSkillCatalog(ctx)
   watchFleetChannel(ctx, coldReads)
   watchAttachmentChannel(ctx, coldReads)
@@ -107,7 +105,7 @@ export { startFoldWorkerChannel }
 
 export type { Category, ContextEventRecord, RequestRecord, Snapshot, ContextTimeline, SurfaceNode } from '../shared/types'
 export type { ActivityDay, ContextActivity, ContextHeaders, HeaderRecord, HeaderTool, ContextTimelineDetail, TimelineCounts, TimelineLast } from '../shared/types'
-export type { PlatformBalance, PlatformBalanceEntry, SkillInfo } from '../shared/types'
+export type { SkillInfo } from '../shared/types'
 export type { ActivityState } from './activity'
 export type { TimelineState } from './foldState'
 export type { HeadersState } from './headers'

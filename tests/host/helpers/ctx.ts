@@ -165,8 +165,3 @@ export async function postJson(captured: { fetch?: RouteFetch }, path: string, b
   const response = await captured.fetch!(postRequest(path, body))
   return await response.json() as Record<string, unknown>
 }
-
-export async function responseJson(captured: { fetch?: RouteFetch }): Promise<Record<string, unknown>> {
-  const response = await captured.fetch!(postRequest('/'))
-  return await response.json() as Record<string, unknown>
-}

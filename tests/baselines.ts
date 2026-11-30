@@ -92,24 +92,6 @@ export interface Baseline {
     transportFile: string
     transportPresent: boolean
   }
-  balance: {
-    settingsFile: string
-    settingsGetNeedle: string
-    settingsGetPresent: boolean
-    settingsDescribeNeedle: string
-    settingsRedactNeedle: string
-    providerDirectory: { file: string; needle: string }
-    stockIds: { file: string; ids: readonly string[] }
-    providerFiles: readonly { file: string; needles: readonly string[] }[]
-    account: {
-      serviceFile: string
-      serviceNeedle: string
-      providerFile: string
-      providerNeedle: string
-      bundleFile: string
-      bundleNeedle: string
-    }
-  }
   prompt: {
     serviceFile: string
     sectionNeedle: string
@@ -134,14 +116,12 @@ const DEFAULT_PLATFORM_MODULES = [
 
 function baseline(id: BaselineId, tag: string, session: string, line: {
   cordis?: string
-  stockIds?: readonly string[]
   extraFoldEvents?: readonly string[]
   platformModules?: readonly string[]
   primitivesRoot?: string
   stateOfNeedle?: string
   fallbackStateOfNeedle?: string
   awaitableRegister?: boolean
-  account?: Partial<Pick<Baseline['balance']['account'], 'serviceFile' | 'serviceNeedle' | 'providerFile' | 'providerNeedle' | 'bundleNeedle'>>
 } = {}): Baseline {
   const primitives = line.primitivesRoot ?? 'packages/client/ui-primitives/src'
   return {
@@ -249,43 +229,6 @@ function baseline(id: BaselineId, tag: string, session: string, line: {
       transportFile: 'packages/client/ui-settings/src/client/config-form.ts',
       transportPresent: true,
     },
-    balance: {
-      settingsFile: 'packages/settings/settings/src/index.ts',
-      settingsGetNeedle: 'get<const Namespace extends string>(ns:',
-      settingsGetPresent: false,
-      settingsDescribeNeedle: 'describe(options?: SettingsDescribeOptions)',
-      settingsRedactNeedle: 'redactSecrets?: boolean',
-      providerDirectory: {
-        file: 'packages/llm/llm/src/index.ts',
-        needle: 'listConfigurableProviders(): LlmConfigurableProvider',
-      },
-      stockIds: {
-        file: 'packages/bundle/base/cordis.patch.yml',
-        ids: line.stockIds ?? ['llm-deepseek', 'web-search-deepseek'],
-      },
-      providerFiles: [
-        {
-          file: 'packages/llm/llm-deepseek-api-key/src/index.ts',
-          needles: ["const PROVIDER = 'deepseek-official'"],
-        },
-        {
-          file: 'packages/llm/llm-deepseek-api-key/src/config.ts',
-          needles: ["apiKeyEnv: z.string().role('credential-ref').default('DEEPSEEK_API_KEY').volatile()"],
-        },
-        {
-          file: 'packages/llm/llm-deepseek/src/config.ts',
-          needles: ['baseURL: z.string().volatile()'],
-        },
-      ],
-      account: {
-        serviceFile: line.account?.serviceFile ?? 'packages/credentials/deepseek-account/src/index.ts',
-        serviceNeedle: line.account?.serviceNeedle ?? 'abstract getBalance(client: AccountClientMetadata)',
-        providerFile: line.account?.providerFile ?? 'packages/credentials/deepseek-account-platform/src/index.ts',
-        providerNeedle: line.account?.providerNeedle ?? 'getBalance(client: AccountClientMetadata)',
-        bundleFile: 'packages/bundle/base/cordis.patch.yml',
-        bundleNeedle: line.account?.bundleNeedle ?? "'@deepseek-ai/dsh-deepseek-account-platform'",
-      },
-    },
     stepGuard: {
       loopFile: 'packages/core/agent-loop/src/agent.ts',
       loopNeedles: ["'agent/pre-step'", "append('user/message'"],
@@ -320,7 +263,6 @@ export const BASELINES: readonly Baseline[] = [
   baseline('v0.2.0-rc.2', 'dsh-v0.2.0-rc.2', '0.2.0-rc.2'),
   baseline('v0.2.1-rc.2', 'dsh-v0.2.1-rc.2', '0.2.1-rc.2', {
     cordis: '4.0.5',
-    stockIds: ['llm-deepseek', 'web-search-deepseek', 'web-deepseek-api'],
     platformModules: [...DEFAULT_PLATFORM_MODULES, 'zod', '@tanstack/react-virtual'],
     extraFoldEvents: ['job/registered', 'job/settled'],
   }),
@@ -329,11 +271,5 @@ export const BASELINES: readonly Baseline[] = [
     ...line022Seams,
     cordis: '4.2.0-alpha.2',
     primitivesRoot: 'packages/client/ui-primitives/src/client',
-    account: {
-      serviceFile: 'packages/account/deepseek-account/src/index.ts',
-      serviceNeedle: 'interface Context { deepseekAccount: DeepSeekAccount }',
-      providerFile: 'packages/account/deepseek-account/src/index.ts',
-      bundleNeedle: "'@deepseek-ai/dsh-deepseek-account'",
-    },
   }),
 ]
