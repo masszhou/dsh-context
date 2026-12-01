@@ -1,5 +1,5 @@
 import type { AgentForest, AgentNode } from './agentTree'
-import { modelLabelOf } from './agentTree'
+import { agentModelLabelOf } from './agentTree'
 import { fromPartyOf, kindGroupOf, type CommsAgent, type CommsKindFilter } from './commsModel'
 import type { CommsRow, FleetDelegationRow } from './fleetDetail'
 import { familyOthersOf, taskOwnerIdOf, type FleetTeam, type FleetTeamTask } from './fleetTeam'
@@ -136,8 +136,7 @@ export function layoutPulse(
 }
 
 export interface PulseLaneStats {
-  model?: string
-  effort?: string
+  modelLabel?: string
   tokens: number
   cost: number | null
 }
@@ -291,7 +290,7 @@ export function pulseWorkItemsOf(forest: AgentForest | null, team: FleetTeam | n
     const ownerId = taskOwnerIdOf(team, task)
     const ownerNode = ownerId !== undefined ? nodeOf.get(ownerId) : undefined
     const ownerState = agentStateOf(ownerNode)
-    const ownerModel = ownerNode !== undefined ? modelLabelOf(ownerNode.model, ownerNode.reasoningEffort) : undefined
+    const ownerModel = ownerNode !== undefined ? agentModelLabelOf(ownerNode) : undefined
     const ownerName = task.ownerName ?? ownerNode?.label
     return {
       key: `team:${task.id}`,
@@ -312,7 +311,7 @@ export function pulseWorkItemsOf(forest: AgentForest | null, team: FleetTeam | n
   })
   const agentRows: PulseWorkItem[] = familyOthersOf(forest, team).map((node) => {
     const ownerState = agentStateOf(node)
-    const ownerModel = modelLabelOf(node.model, node.reasoningEffort)
+    const ownerModel = agentModelLabelOf(node)
     return {
       key: `agent:${node.id}`,
       id: node.id,

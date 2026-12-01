@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Registers dsh-context as the dsh web profile plugin (local development).
+# Registers this checkout as the dsh web profile plugin.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

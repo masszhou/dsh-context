@@ -5,7 +5,7 @@ import {
   IconRightUpOutlineRegular,
   StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { AgentForest } from '../agentTree'
+import { agentModelLabelOf, type AgentForest } from '../agentTree'
 import {
   fromPartyOf,
   includesAgent,
@@ -488,7 +488,7 @@ const PulseTasks = memo(function PulseTasks(props: PulseTasksProps): ReactElemen
                                     <div className="lc-pulse-work-agent-meta">
                                       {ownerRole !== '' ? <span>{ownerRole}</span> : null}
                                       <AgentStatePill state={item.ownerState} t={t} />
-                                      {item.ownerModel !== undefined ? <span className="lc-pulse-work-agent-model">{item.ownerModel}</span> : null}
+                                      {item.ownerModel !== undefined ? <span className="lc-pulse-work-agent-model" title={item.ownerModel}>{item.ownerModel}</span> : null}
                                     </div>
                                   </div>
                                 </div>
@@ -606,8 +606,7 @@ export function MissionPulse(props: MissionPulseProps): ReactElement {
       if (node === undefined) return undefined
       const billed = node.billed ?? 0
       return {
-        model: node.model,
-        effort: node.reasoningEffort,
+        modelLabel: agentModelLabelOf(node),
         tokens: billed > 0 ? billed : billedTokensOf(node.costUsage),
         cost: node.costRead != null && node.costRead.ready && node.costRead.usd !== null
           ? toCurrency(node.costRead.usd, props.currency)

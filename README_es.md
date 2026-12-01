@@ -1,12 +1,19 @@
-![Vista previa social](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/social-preview.png)
-
 # dsh-context
 
-[简体中文](https://github.com/bowenliang123/dsh-context/blob/main/README.md) · [English](https://github.com/bowenliang123/dsh-context/blob/main/README_en.md) · [日本語](https://github.com/bowenliang123/dsh-context/blob/main/README_ja.md) · [Español](https://github.com/bowenliang123/dsh-context/blob/main/README_es.md) · [Français](https://github.com/bowenliang123/dsh-context/blob/main/README_fr.md) · [Deutsch](https://github.com/bowenliang123/dsh-context/blob/main/README_de.md) · [Русский](https://github.com/bowenliang123/dsh-context/blob/main/README_ru.md) · [Português](https://github.com/bowenliang123/dsh-context/blob/main/README_pt.md)
+[简体中文](README.md) · [English](README_en.md) · [日本語](README_ja.md) · [Español](README_es.md) · [Français](README_fr.md) · [Deutsch](README_de.md) · [Русский](README_ru.md) · [Português](README_pt.md)
 
-[![NPM Downloads](https://img.shields.io/npm/d18m/dsh-context?logo=npm&logoColor=red&label=npm%20downloads)](https://www.npmjs.com/package/dsh-context)
-[![estrellas de GitHub](https://img.shields.io/github/stars/bowenliang123/dsh-context?style=social)](https://github.com/bowenliang123/dsh-context)
-[![dshfind](https://dshfind.com/api/badge/bowenliang123/dsh-context)](https://dshfind.com/en/plugins/bowenliang123/dsh-context?ref=badge)
+## Cambios en este fork
+
+Este repositorio es un fork de [bowenliang123/dsh-context](https://github.com/bowenliang123/dsh-context) (desde v0.88.0) con estos cambios:
+
+- **Sin anuncios** — se eliminan la tarjeta de patrocinio, su lista remota de anuncios y las redirecciones de clic.
+- **Sin consulta de saldo** — el plugin ya no lee la clave de API de DeepSeek ni el monedero de la cuenta; desaparecen la cápsula de saldo y el ajuste «Origen del saldo».
+- **Sin comprobación de actualizaciones** — el plugin ya no contacta con el registro de npm ni avisa de actualizaciones.
+- **Una sola petición saliente** — el host descarga la lista de precios de [models.dev](https://models.dev) para estimar costes; es la única petición saliente del host.
+- **Protección de imágenes en Markdown** — el texto que incluye imágenes se abre como texto sin procesar; sus imágenes solo se cargan al elegir Markdown.
+- **Cachés privadas** — los directorios de caché se crean con `0700` y los archivos con `0600`.
+- **Proveedor en los agentes de Flota** — la tarjeta del agente, la franja de detalles, el carril de colaboración y el propietario de la tarea muestran `proveedor · modelo (effort)`.
+- **Instalación solo desde el código fuente** — no se publica nada en npm; consulta «Instalación / actualización» más abajo.
 
 **El mejor [plugin de DeepSeek Harness](https://www.deepseek.com/harness/) para el análisis y la gestión del contexto del agente.**
 
@@ -14,7 +21,7 @@
 
 > Recomendado y marcado con una estrella por [@tianyicui](https://github.com/tianyicui) y [@turtle1999](https://github.com/turtle1999), del equipo de DeepSeek Harness; consulta [esta publicación en X](https://x.com/tianyi/status/2105256532657267119).
 
-[`dsh-context`](https://www.npmjs.com/package/dsh-context) ofrece funciones completas de gestión del ciclo de vida del contexto.
+`dsh-context` ofrece funciones completas de gestión del ciclo de vida del contexto.
 - **Página Análisis del contexto**: la vista general entre sesiones como panel de primer nivel en la barra lateral (junto a Plugins y Tareas de automatización): banda de KPI con un gráfico de uso de tokens y coste de 7 días, mapa de calor de actividad, anillo de composición agregada y tarjetas de sesión filtrables que abren directamente cualquier sesión.
 - **Pestaña Contexto**: un panel de contexto con estadísticas, composición, cronología, eventos, mensajes y comandos de DeepSeek Harness.
 - **Pestaña Flota**: la página propia de la familia de agentes: el agente actual, sus padres y todos los subagentes, cada uno con una tarjeta en vivo.
@@ -23,31 +30,31 @@
 
 ▶️ **Vídeo explicativo de 4 minutos**: [ver en Bilibili](https://www.bilibili.com/video/BV1bn4K6TEEV/) (en chino).
 
-[![dsh-context y DeepSeek Harness: composición del contexto, evolución y equipos multiagente](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/video-cover.jpg)](https://www.bilibili.com/video/BV1bn4K6TEEV/)
+[![dsh-context y DeepSeek Harness: composición del contexto, evolución y equipos multiagente](docs/video-cover.jpg)](https://www.bilibili.com/video/BV1bn4K6TEEV/)
 
 ## Instalación / actualización
 
-### Instalar en DeepSeek Harness web o de escritorio
+`dsh-context` solo se instala desde el código fuente; este fork no se publica en npm. No instales el paquete de npm llamado `dsh-context`: es la versión original.
 
-Escribe `dsh-context` en el cuadro de búsqueda del asistente **Añadir plugin** y haz clic en **Instalar**:
-
-![Asistente para añadir plugins](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/add-plugin-wizard.png)
-
-### Instalar con la CLI de `dsh`
-
-Instala el plugin [`dsh-context`](https://www.npmjs.com/package/dsh-context) desde [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh):
+Requisitos: [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh) (`dsh`), Node.js 22.19+ o 24+, y pnpm.
 
 ```sh
-dsh plugin --profile web add dsh-context
+git clone https://github.com/masszhou/dsh-context.git
+cd dsh-context
+pnpm install
+pnpm run build
+pnpm run register
 ```
 
-O actualiza el plugin `dsh-context`:
+`pnpm run build` compila el plugin y `pnpm run register` añade este directorio al perfil `web` (`dsh plugin --profile web add .`). Después, inicia la interfaz web con `dsh web`.
+
+Para actualizar, descarga los cambios, compila de nuevo y reinicia `dsh web`:
 
 ```sh
-dsh plugin --profile web update dsh-context@latest
+git pull
+pnpm install
+pnpm run build
 ```
-
-Después, inicia la interfaz web con `dsh web`. Sin compilación ni reinicio.
 
 ## Uso
 
@@ -65,7 +72,7 @@ Cinco superficies, una misma historia: qué lleva tu agente, cómo llegó ahí y
 
 Haz clic en **Análisis del contexto** en la lista de paneles de la barra lateral, al mismo nivel que **Plugins** y **Tareas de automatización**, y la página se abre como un panel completo en la columna central:
 
-![La página Análisis del contexto](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-dashboard.png)
+![La página Análisis del contexto](docs/context-dashboard.png)
 
 | Sección | La pregunta que responde |
 | --- | --- |
@@ -79,12 +86,11 @@ Haz clic en **Análisis del contexto** en la lista de paneles de la barra latera
 | **Composición del contexto** | Adónde fueron los tokens facturados del intervalo seleccionado, divididos por las categorías facturadas de la tarjeta Tokens: Llamadas a herramientas, Razonamiento, Respuestas, etc. |
 | **Tarjetas de sesión** | El perfil de cada sesión bajo las cuatro tarjetas: anillo de composición, tokens facturados, turnos, coste y su ruta de grupo de espacio de trabajo / proyecto; ordenadas por recencia, tokens o tamaño del contexto, con búsqueda y agrupación por espacio de trabajo. Haz clic en una tarjeta para abrir la sesión. |
 
-
 ## 📊 La pestaña Contexto
 
 Abre cualquier sesión y haz clic en la pestaña **Contexto**:
 
-![Vista general del panel Contexto](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-overview.png)
+![Vista general del panel Contexto](docs/context-overview.png)
 
 | Tarjeta | La pregunta que responde |
 | --- | --- |
@@ -107,21 +113,20 @@ La celda Red de agentes de la tarjeta **Estadísticas del contexto**, con los to
 ### Estadísticas del contexto
 
 #### Estadísticas de tokens y de tiempo
-![Estadísticas_de_tokens_y_de_tiempo](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/token-stats-and-timing-stats.png)
+![Estadísticas_de_tokens_y_de_tiempo](docs/token-stats-and-timing-stats.png)
 
 #### Estadísticas del contexto
-![Estadísticas_del_contexto](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-stats.png)
-
+![Estadísticas_del_contexto](docs/context-stats.png)
 
 ### 🧱 Contexto actual: qué hay ahora en la ventana de contexto
 
-![Tarjeta Contexto actual](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/current-context.png)
+![Tarjeta Contexto actual](docs/current-context.png)
 
 Una barra apilada de seis colores sobre la ventana completa del modelo (las dos máscaras rayadas del final = la reserva de compactación automática: su margen y luego la ventana de salida reservada de la solicitud): prompt del sistema, esquemas de herramientas, mensajes del usuario, contexto inyectado, respuestas del asistente y resultados de herramientas, cada uno con su cifra aproximada de tokens y su proporción. Cuando una conversación empieza a degradarse, aquí ves *qué parte* es responsable.
 
 ### 📈 Cronología del contexto: cómo creció y evolucionó el contexto por turnos o pasos
 
-![Cronología del contexto con el resumen del paso](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-timeline.png)
+![Cronología del contexto con el resumen del paso](docs/context-timeline.png)
 
 Una barra apilada por solicitud al modelo, más detallada que por mensaje, para ver crecer la ventana turno a turno:
 
@@ -129,7 +134,7 @@ Una barra apilada por solicitud al modelo, más detallada que por mensaje, para 
 - **Banderas de eventos**: compactación, poda, inyección de habilidades, creación de subagentes, interacción entre agentes y cambios de modelo, creación/finalización de objetivos y tareas de equipo, alta/finalización de tareas, preguntas al usuario, además del paso más largo y el mayor salto de contexto, lucen su propio icono en el paso correspondiente; un mástil discontinuo llega hasta la línea base, pasa el cursor para leerlo y haz clic para abrir el paso. En la vista general, los eventos cercanos se agrupan en una bandera agregada que vuelve directo a su paso.
 - **Léelo como prefieras**: granularidad **Paso / Turno**, **Total** (composición acumulada) o **Delta** (cambio con signo de cada solicitud), y desplazamiento lateral por toda la sesión. En modo Delta, el crecimiento se apila sobre la línea base y una compactación cae por debajo:
 
-![Cronología del contexto en modo Delta](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/history-delta.png)
+![Cronología del contexto en modo Delta](docs/history-delta.png)
 
 - **Vista general**: un conmutador comprime toda la sesión, por pasos o turnos, al ancho del panel como una cinta apilada continua: cada caída por compactación y cada cambio de composición de un vistazo, sin cargas adicionales. La rueda amplía horizontalmente alrededor del puntero, Mayús+rueda o un gesto horizontal desplazan, y la etiqueta ×N vuelve a ajustar al ancho. Las marcas señalan los cuartiles y el intervalo completo; desplaza el cursor para recorrerla y pásalo por una banda para resaltar esa categoría en toda la cinta; haz clic para fijar el paso y abrir la categoría de esa banda en el explorador. Es excluyente con el modo DNA y Adaptativo.
 - **Pasar el cursor y fijar**: desplázalo para ver un tooltip instantáneo; haz clic para fijar el desglose completo, con **Prompt / Salida / Caché reales** informados por el proveedor junto a las estimaciones.
@@ -141,19 +146,19 @@ Elige **En vivo** o cualquier paso conservado, y explora con qué se ensambló e
 
 - **Quién proporciona cada herramienta**: cada fila de esquema de herramienta incluye una etiqueta de origen obtenida con la mayor precisión posible: paquetes propios `tool-*`, paquetes de capacidades `dsh-*`, proxies `mcp:<server>` o el plugin exacto observado en vivo desde `tools.register()`. Ordena por **tamaño / nombre** y filtra cada categoría por sus propios campos de búsqueda:
 
-![Esquemas de herramientas con etiquetas de origen, filtro y orden](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-tools.png)
+![Esquemas de herramientas con etiquetas de origen, filtro y orden](docs/context-browser-tools.png)
 
 - **Filtra las respuestas del asistente por tipo**: el cuadro de búsqueda de la categoría del asistente incluye los chips **Razonamiento / Herramientas / Respuesta**, cada uno con el número de respuestas de ese tipo en los resultados de búsqueda actuales; una respuesta puede incluir varios. Haz clic en uno para conservar solo las respuestas coincidentes y haz clic de nuevo para quitar el filtro:
 
-![Respuestas del asistente con chips de filtro por tipo](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-assistant-kinds.png)
+![Respuestas del asistente con chips de filtro por tipo](docs/context-browser-assistant-kinds.png)
 
 - **Los resultados de herramientas se abren en la llamada completa**: el nombre y los argumentos de la herramienta con su estado **OK/error**, el cuerpo del resultado con el número de líneas y un conmutador **Sin formato / Markdown**:
 
-![Un resultado de herramienta expandido con el conmutador Sin formato/Markdown](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-tool-result.png)
+![Un resultado de herramienta expandido con el conmutador Sin formato/Markdown](docs/context-browser-tool-result.png)
 
 - **Los adjuntos se muestran como tarjetas ordenadas**: los bloques `image` y `file` de un mensaje aparecen juntos en el orden que lleva el mensaje, una tarjeta por bloque: imágenes con miniatura, dimensiones, tamaño almacenado y la estimación oficial de tokens de imagen de DeepSeek; otros archivos con su glifo de tipo, extensión y tamaño almacenado. Un clic abre el adjunto en la columna de vista previa propia de dsh, con visores de Markdown, código, PDF, Office e imágenes, bajo el nombre real del archivo:
 
-![Tarjetas de adjuntos de imagen con dimensiones, tamaño almacenado y estimación de tokens](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-images.png)
+![Tarjetas de adjuntos de imagen con dimensiones, tamaño almacenado y estimación de tokens](docs/context-browser-images.png)
 
 - **Comparación con el turno anterior**: las insignias de delta con signo por categoría, `+N` elementos y `±Nk` tokens, muestran de un vistazo qué añadió o recuperó un turno. Los pasos anteriores a una compactación se reconstruyen a partir del archivo de mensajes eliminados, y la tarjeta lo indica cuando la composición de un paso solo es aproximada.
 
@@ -161,13 +166,13 @@ Elige **En vivo** o cualquier paso conservado, y explora con qué se ensambló e
 
 ### ⚡ Eventos de contexto: cuándo y por qué cambió la ventana
 
-![Eventos de contexto con una compactación](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-events.png)
+![Eventos de contexto con una compactación](docs/context-events.png)
 
 Cada inyección, compactación, poda, cambio de modelo y activación o desactivación del modo de planificación, etiquetada con su productor (archivo de instrucciones, id de plugin, nombre de habilidad), su delta neto de tokens (las compactaciones muestran lo que recuperaron), turno/paso y hora. Los chips **Todos / Inyectar / Compactar / Podar / Cambio de modelo** filtran el registro a un solo tipo a la vez y cada uno muestra su total de eventos de toda la sesión.
 
 ### 📁 Actividad de archivos: qué hizo el agente con tus archivos
 
-![Actividad de archivos](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/file-activity.png)
+![Actividad de archivos](docs/file-activity.png)
 
 Una fila por archivo tocado, leído, escrito o buscado, agregada hasta el paso que elijas en el gráfico de la cronología:
 
@@ -180,7 +185,7 @@ Una fila por archivo tocado, leído, escrito o buscado, agregada hasta el paso q
 
 ### 🖥️ Ejecuciones de comandos: qué ejecutó el agente
 
-![Ejecuciones de comandos](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/command-executions.png)
+![Ejecuciones de comandos](docs/command-executions.png)
 
 Cada ejecución de shell o código con su estado, tiempo transcurrido y marca de paso, además de un resumen de sesión, accesos a aspectos destacados y una clasificación de programas. Los datos destacados y la clasificación abarcan toda la sesión mientras los chips de búsqueda y estado reducen la lista. Cada clic en el carril escribe su perspectiva en el cuadro de búsqueda: un clic en un programa introduce y resalta el programa, y otro clic borra ambos, de modo que el cuadro siempre muestra qué está filtrando la lista.
 
@@ -188,13 +193,13 @@ Cada ejecución de shell o código con su estado, tiempo transcurrido y marca de
 
 Abre cualquier sesión y haz clic en la pestaña **Flota** (a la derecha de **Contexto**) — la familia de agentes en una página propia: una banda de resumen, las tarjetas **Red de agentes** y **Colaboración entre agentes**, y debajo **Tareas colaborativas** e **Inspección de eventos**.
 
-![La página Flota de un equipo de seis agentes: resumen de la flota, Red de agentes, Colaboración entre agentes, Tareas colaborativas e Inspección de eventos](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/fleet-overview.png)
+![La página Flota de un equipo de seis agentes: resumen de la flota, Red de agentes, Colaboración entre agentes, Tareas colaborativas e Inspección de eventos](docs/fleet-overview.png)
 
 La banda de resumen cuenta agentes, agentes en ejecución, elementos de trabajo y mensajes. Al elegir un agente en el grafo o en un carril, la vista de colaboración se limita a ese agente, así que la página responde por un miembro a la vez.
 
 ### 🕸 Red de agentes — el retrato de la familia
 
-El agente actual, sus padres y cada subagente — una tarjeta por agente: su título, el tamaño del contexto en vivo y la ocupación de la ventana, una barra de composición, y cuánto lleva ejecutándose y cuántos pasos ha dado. Las aristas salen de cada padre en el color del linaje — pasa el ratón por una tarjeta para iluminar toda su cadena y leer el desglose completo en la franja de detalles; haz clic en un nodo para resaltarlo. Los agentes en ejecución respiran con un pulso verde en su arista entrante y giran el propio indicador rotativo del harness junto a su título, que se asienta en el mismo punto verde que usa la lista de subagentes de la cabecera cuando el trabajo termina; las ventanas estrechas pliegan la familia en filas ordenadas — nunca una barra de desplazamiento horizontal.
+El agente actual, sus padres y cada subagente — una tarjeta por agente: su título, su proveedor y modelo, el tamaño del contexto en vivo y la ocupación de la ventana, una barra de composición, y cuánto lleva ejecutándose y cuántos pasos ha dado. Las aristas salen de cada padre en el color del linaje — pasa el ratón por una tarjeta para iluminar toda su cadena y leer el desglose completo en la franja de detalles; haz clic en un nodo para resaltarlo. Los agentes en ejecución respiran con un pulso verde en su arista entrante y giran el propio indicador rotativo del harness junto a su título, que se asienta en el mismo punto verde que usa la lista de subagentes de la cabecera cuando el trabajo termina; las ventanas estrechas pliegan la familia en filas ordenadas — nunca una barra de desplazamiento horizontal.
 
 ### 🛰 Colaboración entre agentes — la familia en una sola línea de tiempo
 
@@ -214,21 +219,21 @@ El panel **Contexto** de la barra lateral derecha mantiene la misma tarjeta en l
 
 Escribe `/context` (o elígelo en el menú `/`) y pulsa Intro:
 
-![Menú de barra diagonal con el comando de contexto](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-command-entry.png)
+![Menú de barra diagonal con el comando de contexto](docs/context-command-entry.png)
 
 Se abre un diálogo centrado con la tarjeta **Composición actual** y el **Explorador de contexto**: la misma barra de composición, selector por paso e insignias de comparación `contra el turno anterior` que la pestaña:
 
-![El modal /context](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-command.png)
+![El modal /context](docs/context-command.png)
 
 ## ⚙️ Configuración
 
-La tarjeta de preferencias **Contexto** contiene la configuración por usuario de este plugin: la **Entrada del panel de contexto** (la pestaña de conversación **Contexto**, el panel de la barra lateral derecha, ambos u Ocultar para ninguno; el salto de la fila de respuestas la acompaña), el conmutador Mostrar/Ocultar propio de la pestaña **Flota** (la entrada del panel nunca la condiciona), el intervalo predeterminado de **Análisis del contexto** (Hoy / Últimos 7 días / Últimos 30 días; Últimos 30 días si no se cambia; elegir un preset en la página lo guarda), la granularidad de la cronología (Paso/Turno), el modo de la cronología (Total/Delta), el umbral de pasos para la vista general automática de la cronología, la base de comparación del Explorador de contexto, el orden de herramientas y Actividad de archivos, y el conmutador Mostrar/Ocultar de Análisis del contexto. Está en la página **Plugins**: entrada **Plugins** de la barra lateral → página del paquete **dsh-context** → sección **Configuración**; la tarjeta la sirve el formulario Config activo de la entrada. La opción **Origen del saldo** elige si la cápsula muestra el **saldo de la cuenta DeepSeek** o el **saldo de la API de DeepSeek** (la cuenta por defecto); una fuente que no se puede leer no se muestra.
+La tarjeta de preferencias **Contexto** contiene la configuración por usuario de este plugin: la **Entrada del panel de contexto** (la pestaña de conversación **Contexto**, el panel de la barra lateral derecha, ambos u Ocultar para ninguno; el salto de la fila de respuestas la acompaña), el conmutador Mostrar/Ocultar propio de la pestaña **Flota** (la entrada del panel nunca la condiciona), el intervalo predeterminado de **Análisis del contexto** (Hoy / Últimos 7 días / Últimos 30 días; Últimos 30 días si no se cambia; elegir un preset en la página lo guarda), la granularidad de la cronología (Paso/Turno), el modo de la cronología (Total/Delta), el umbral de pasos para la vista general automática de la cronología, la base de comparación del Explorador de contexto, el orden de herramientas y Actividad de archivos, y el conmutador Mostrar/Ocultar de Análisis del contexto. Está en la página **Plugins**: entrada **Plugins** de la barra lateral → página del paquete **dsh-context** → sección **Configuración**; la tarjeta la sirve el formulario Config activo de la entrada.
 
 Las filas **Prompt del sistema · Prefijo / Sufijo** contienen texto libre que se añade justo al principio / final del prompt del sistema de cada sesión, para todos los agentes, incluidos los subagentes: una persona o regla de comportamiento por despliegue que acompaña al ensamblaje de prompts propio del harness. Los cambios se aplican a partir del siguiente turno; deja una fila vacía para desactivarla.
 
 Los botones de preset de Análisis del contexto guardan la selección como valor predeterminado; todos los demás conmutadores de gráficos y tarjetas permanecen por vista y nunca sobrescriben la preferencia almacenada.
 
-![La tarjeta de configuración de Contexto](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/settings.png)
+![La tarjeta de configuración de Contexto](docs/settings.png)
 
 ## Conviene saber
 
@@ -239,7 +244,7 @@ Los botones de preset de Análisis del contexto guardan la selección como valor
 
 ## ¿Te gusta?
 
-Si `dsh-context` te ayudó a comprender qué lleva tu agente, agradecemos mucho una ⭐ en [GitHub](https://github.com/bowenliang123/dsh-context); ¡las incidencias y las PR son bienvenidas!
+Si `dsh-context` te ayudó a comprender qué lleva tu agente, agradecemos mucho una ⭐ en [GitHub](https://github.com/masszhou/dsh-context); ¡las incidencias y las PR son bienvenidas!
 
 ## Licencia
 

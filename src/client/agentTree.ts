@@ -38,6 +38,7 @@ interface AgentStats {
   costRead?: SessionCostRead | null
   durationMs: number | null
   identity: AgentIdentity | null
+  provider?: string
   model?: string
   reasoningEffort?: string
 }
@@ -49,6 +50,9 @@ export interface AgentSelfStats {
   costUsage?: SessionCostUsage | null
   costRead?: SessionCostRead | null
   durationMs?: number | null
+  provider?: string
+  model?: string
+  reasoningEffort?: string
 }
 
 export interface AgentNode extends AgentStats {
@@ -70,8 +74,8 @@ export interface AgentForest {
   solo: boolean
 }
 
-export const AGENT_CARD_H = 116
-export const AGENT_CARD_COMPACT_H = 92
+export const AGENT_CARD_H = 131
+export const AGENT_CARD_COMPACT_H = 105
 const SLOT_MAX = 276
 const SLOT_MIN = 190
 const CARD_GUTTER = 12
@@ -117,6 +121,10 @@ export function providerModelLabelOf(
   const label = modelLabelOf(model || undefined, effort)
   if (label === undefined) return provider ?? ''
   return provider ? `${provider} · ${label}` : label
+}
+
+export function agentModelLabelOf(agent: Pick<AgentStats, 'provider' | 'model' | 'reasoningEffort'>): string | undefined {
+  return providerModelLabelOf(agent.provider, agent.model, agent.reasoningEffort) || undefined
 }
 
 export function agentIdentityOf(value: unknown): AgentIdentity | null {
@@ -175,6 +183,7 @@ export function agentStatsOf(values: Record<string, unknown> | undefined): Agent
     costRead: timeline?.costRead ?? null,
     durationMs: agentDurationOf(values?.subagentTiming),
     identity: agentIdentityOf(values?.subagent),
+    ...(timeline !== null && typeof timeline.provider === 'string' ? { provider: timeline.provider } : {}),
     ...(timeline !== null && typeof timeline.model === 'string' ? { model: timeline.model } : {}),
     ...(timeline !== null && typeof timeline.reasoningEffort === 'string' ? { reasoningEffort: timeline.reasoningEffort } : {}),
   }
@@ -199,6 +208,9 @@ export function agentSelfOf(
     costUsage: timeline.cost ?? null,
     costRead: timeline.costRead ?? null,
     durationMs: timeline.timing != null && timeline.timing.wallMs > 0 ? activeMsOf(timeline.timing) : null,
+    ...(timeline.provider !== undefined ? { provider: timeline.provider } : {}),
+    ...(timeline.model !== undefined ? { model: timeline.model } : {}),
+    ...(timeline.reasoningEffort !== undefined ? { reasoningEffort: timeline.reasoningEffort } : {}),
   }
 }
 
@@ -297,6 +309,11 @@ export function agentForestOf(
       stats.costUsage = self.costUsage ?? stats.costUsage
       stats.costRead = self.costRead ?? stats.costRead
       stats.durationMs = self.durationMs ?? stats.durationMs
+      if (self.model !== undefined) {
+        stats.provider = self.provider
+        stats.model = self.model
+        stats.reasoningEffort = self.reasoningEffort
+      }
     }
     const subagent = row.origin === 'subagent' || identity !== null
     const node: AgentNode = {

@@ -1,12 +1,19 @@
-![Social preview](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/social-preview.png)
-
 # dsh-context
 
-[简体中文](https://github.com/bowenliang123/dsh-context/blob/main/README.md) · [English](https://github.com/bowenliang123/dsh-context/blob/main/README_en.md) · [日本語](https://github.com/bowenliang123/dsh-context/blob/main/README_ja.md) · [Español](https://github.com/bowenliang123/dsh-context/blob/main/README_es.md) · [Français](https://github.com/bowenliang123/dsh-context/blob/main/README_fr.md) · [Deutsch](https://github.com/bowenliang123/dsh-context/blob/main/README_de.md) · [Русский](https://github.com/bowenliang123/dsh-context/blob/main/README_ru.md) · [Português](https://github.com/bowenliang123/dsh-context/blob/main/README_pt.md)
+[简体中文](README.md) · [English](README_en.md) · [日本語](README_ja.md) · [Español](README_es.md) · [Français](README_fr.md) · [Deutsch](README_de.md) · [Русский](README_ru.md) · [Português](README_pt.md)
 
-[![NPM Downloads](https://img.shields.io/npm/d18m/dsh-context?logo=npm&logoColor=red&label=npm%20downloads)](https://www.npmjs.com/package/dsh-context)
-[![GitHub stars](https://img.shields.io/github/stars/bowenliang123/dsh-context?style=social)](https://github.com/bowenliang123/dsh-context)
-[![dshfind](https://dshfind.com/api/badge/bowenliang123/dsh-context)](https://dshfind.com/en/plugins/bowenliang123/dsh-context?ref=badge)
+## Changes in this fork
+
+This repository is a fork of [bowenliang123/dsh-context](https://github.com/bowenliang123/dsh-context) (from v0.88.0) with these changes:
+
+- **No ads** — the sponsor card, its remote ad list and the click-through redirects are removed.
+- **No balance query** — the plugin no longer reads the DeepSeek API key or the account wallet; the balance pill and the "Balance source" setting are gone.
+- **No update check** — the plugin no longer contacts the npm registry or prompts for updates.
+- **One outbound request** — the host fetches the [models.dev](https://models.dev) price list for cost estimates; it is the host's only outbound request.
+- **Markdown image guard** — text that embeds images opens as raw text; its images load only after you pick Markdown.
+- **Private caches** — cache directories are created `0700` and cache files `0600`.
+- **Provider on Fleet agents** — the agent card, the detail strip, the collaboration lane and the task owner show `provider · model (effort)`.
+- **Source install only** — nothing is published to npm; see "Install / Update" below.
 
 **The best [DeepSeek Harness plugin](https://www.deepseek.com/harness/) for Agent's context insights and management.**
 
@@ -14,7 +21,7 @@
 
 > Recommended and starred by DeepSeek Harness staff [@tianyicui](https://github.com/tianyicui) and [@turtle1999](https://github.com/turtle1999) — see [this post on X](https://x.com/tianyi/status/2105256532657267119).
 
-[`dsh-context`](https://www.npmjs.com/package/dsh-context) provides full context lifecycle management features.
+`dsh-context` provides full context lifecycle management features.
 - **Context Insights page** — the cross-session overview as a first-level sidebar panel (beside Plugins and Automation tasks): KPI band with a 7-day token/cost usage chart, activity heatmap, aggregate composition ring, and filterable session cards that jump straight into any session.
 - **Context tab** — a UI context dashboard for DeepSeek Harness's context stats, composition, timeline, events, messages, and commands.
 - **Fleet tab** — the agent family's own page: the current agent, its parents, and every subagent as one live card each.
@@ -23,31 +30,31 @@
 
 ▶️ **4-minute video walkthrough** — [watch on Bilibili](https://www.bilibili.com/video/BV1bn4K6TEEV/) (in Chinese).
 
-[![dsh-context and DeepSeek Harness: context composition, evolution, and multi-agent teams](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/video-cover.jpg)](https://www.bilibili.com/video/BV1bn4K6TEEV/)
+[![dsh-context and DeepSeek Harness: context composition, evolution, and multi-agent teams](docs/video-cover.jpg)](https://www.bilibili.com/video/BV1bn4K6TEEV/)
 
 ## Install / Update
 
-### Install on DeepSeek Harness web or desktop
+`dsh-context` installs from source only; this fork is not published to npm. Do not install the npm package named `dsh-context` — that is the upstream build.
 
-Fill `dsh-context` in the **Add plugin** wizard's search box, and click **Install**:
-
-![Add_plugin_wizard](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/add-plugin-wizard.png)
-
-### Install with `dsh` cli
-
-Install [`dsh-context`](https://www.npmjs.com/package/dsh-context) plugin from [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh):
+Requirements: [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh) (`dsh`), Node.js 22.19+ or 24+, and pnpm.
 
 ```sh
-dsh plugin --profile web add dsh-context
+git clone https://github.com/masszhou/dsh-context.git
+cd dsh-context
+pnpm install
+pnpm run build
+pnpm run register
 ```
 
-Or update the `dsh-context` plugin:
+`pnpm run build` builds the plugin, and `pnpm run register` adds this checkout to the `web` profile (`dsh plugin --profile web add .`). Then start the web UI with `dsh web`.
+
+To update, pull and rebuild, then restart `dsh web`:
 
 ```sh
-dsh plugin --profile web update dsh-context@latest
+git pull
+pnpm install
+pnpm run build
 ```
-
-Then start the web UI with `dsh web`. No build step, no restart.
 
 ## Use it
 
@@ -65,7 +72,7 @@ Five surfaces, one story — what your agent is carrying, how it got there, and 
 
 Click **Context Insights / 上下文洞察** in the sidebar's panel list — the same row level as **Plugins** and **Automation tasks** — and the page opens as a full center-column panel:
 
-![The Context Insights page](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-dashboard.png)
+![The Context Insights page](docs/context-dashboard.png)
 
 | Section | The question it answers |
 | --- | --- |
@@ -79,12 +86,11 @@ Click **Context Insights / 上下文洞察** in the sidebar's panel list — the
 | **Context Composition** | Where the picked range's billed tokens went, split by the Token card's billed categories (Tool Calls, Reasoning, Answers, …). |
 | **Session cards** | Each session's profile under the four cards: composition ring, billed tokens, turns, cost, and its workspace-group / project breadcrumb — sorted by recency, tokens, or context size, searchable, grouped by workspace. A card click opens the session. |
 
-
 ## 📊 The Context tab
 
 Open any session and click the **Context / 上下文** tab:
 
-![Context panel overview](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-overview.png)
+![Context panel overview](docs/context-overview.png)
 
 | Card | The question it answers |
 | --- | --- |
@@ -107,21 +113,20 @@ The **Context Stats** card's Agent Network cell (the billed tokens and estimated
 ### Context Stats
 
 #### Token Stats and Timing Stats
-![Token_Stats_and_Timing_Stats](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/token-stats-and-timing-stats.png)
+![Token_Stats_and_Timing_Stats](docs/token-stats-and-timing-stats.png)
 
 #### Context Stats
-![Context_Stats](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-stats.png)
-
+![Context_Stats](docs/context-stats.png)
 
 ### 🧱 Current Context — what's in the context window now
 
-![Current Context card](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/current-context.png)
+![Current Context card](docs/current-context.png)
 
 A six-color stacked bar against the model's full window (the two hatched masks at the end = auto-compaction's reserve: its headroom, then the request's reserved output window): system prompt, tool schemas, user messages, injected context, assistant replies, tool results — each with its ≈token figure and share. When a conversation starts degrading, this is where you see *which part* is responsible.
 
 ### 📈 Context Timeline — how the context grew and evolved by turn or steps
 
-![Context Timeline with the step brief](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-timeline.png)
+![Context Timeline with the step brief](docs/context-timeline.png)
 
 One stacked bar per model request — finer than per-message — so you watch the window grow turn by turn:
 
@@ -129,7 +134,7 @@ One stacked bar per model request — finer than per-message — so you watch th
 - **Event flags** — compaction, pruning, skill injection, subagent creation, agent interaction and model switches, goal and team-task create/complete, todo add/done, user questions, plus the longest step and the biggest context jump, each get their own icon flag on the step they belong to; a dashed pole reaches the baseline, hover for the reading, click to open the step. Overview folds nearby events into one aggregate flag that jumps straight back to its step.
 - **Read it your way** — **Step / Turn** granularity, **Total** (cumulative makeup) or **Delta** (each request's signed change), and sideways scrolling through the whole session. In Delta mode, growth piles up above the baseline and a compaction dives below it:
 
-![Context Timeline in Delta mode](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/history-delta.png)
+![Context Timeline in Delta mode](docs/history-delta.png)
 
 - **Overview** — one toggle squashes the whole session (steps or turns) into the pane's width as a continuous stacked ribbon: every compaction drop and composition shift at a glance, nothing extra to load. Wheel to zoom horizontally around the pointer, Shift+wheel or a horizontal gesture to pan, and the ×N chip to fit it back. Flags mark the quartiles and the full span; hover to scrub, hover a band to light that category across the whole ribbon; click pins the step and opens that band's category in the browser (exclusive with DNA mode and Adaptive).
 - **Hover & pin** — scrub for an instant tooltip; click to pin the full breakdown, with provider-reported **Actual Prompt / Output / Cache** next to the estimates.
@@ -141,19 +146,19 @@ Pick **Live** or any retained step, and browse what that request was assembled f
 
 - **Who provides each tool** — every tool-schema row carries a best-effort source chip: `tool-*` first-party packages, `dsh-*` capability packages, `mcp:<server>` proxies, or the exact plugin watched live from `tools.register()`. Sort by **size / name**, and filter every category by its own searchable fields:
 
-![Tool schemas with source chips, filter, and sort](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-tools.png)
+![Tool schemas with source chips, filter, and sort](docs/context-browser-tools.png)
 
 - **Filter assistant replies by kind** — the assistant category's search box carries **Thinking / Tools / Answer** chips, each counting the replies of that kind in the current search results (one reply can carry several); click one to keep only the matching replies, click again to clear:
 
-![Assistant replies with kind filter chips](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-assistant-kinds.png)
+![Assistant replies with kind filter chips](docs/context-browser-assistant-kinds.png)
 
 - **Tool results open into the full call** — the tool name and arguments with its **OK/error** status, the result body with line count and a **Raw / Markdown** toggle:
 
-![A tool result expanded with Raw/Markdown toggle](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-tool-result.png)
+![A tool result expanded with Raw/Markdown toggle](docs/context-browser-tool-result.png)
 
 - **Attachments render as ordered cards** — a message's `image` and `file` blocks sit together in the order the message carries them, one card each: images with a thumbnail plus their dimensions, stored size, and the official DeepSeek image-token estimate; other files with their type glyph, extension, and stored size. One click opens the attachment in dsh's own preview column (markdown, code, PDF, office, and image viewers), under the file's real name:
 
-![Image attachment cards with their dimensions, stored size, and token estimate](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-browser-images.png)
+![Image attachment cards with their dimensions, stored size, and token estimate](docs/context-browser-images.png)
 
 - **Diff against the previous turn** — signed delta badges per category (`+N` items, `±Nk` tokens) tell you what a turn added or reclaimed at one glance. Steps older than a compaction are reconstructed from the removed-message archive — and the card says so when a step's makeup is only approximate.
 
@@ -161,13 +166,13 @@ Pick **Live** or any retained step, and browse what that request was assembled f
 
 ### ⚡ Context Events — when and why the window changed
 
-![Context Events with a compaction](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-events.png)
+![Context Events with a compaction](docs/context-events.png)
 
 Every injection, compaction, prune, model switch, and plan-mode toggle — labeled with its producer (instruction file, plugin id, skill name), its net token delta (compactions show what they reclaimed), turn/step, and time. The **All / Inject / Compact / Prune / Model Switching** chips narrow the log to one kind at a time, each carrying its whole-session event tally.
 
 ### 📁 File Activity — what the agent did to your files
 
-![File Activity](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/file-activity.png)
+![File Activity](docs/file-activity.png)
 
 One row per touched file — read, written, or searched — aggregated up to whichever step you pick on the timeline chart:
 
@@ -180,7 +185,7 @@ One row per touched file — read, written, or searched — aggregated up to whi
 
 ### 🖥️ Command Executions — what the agent ran
 
-![Command Executions](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/command-executions.png)
+![Command Executions](docs/command-executions.png)
 
 Every shell and code run with its status, wall time, and step stamp, plus a session summary, attention shortcuts, and a program ranking. The attention facts and the ranking stay session-wide while the search and status chips narrow the list. Every rail click writes its lens into the search box — a program click fills in and highlights the program, and clicking it again clears both — so the box always shows what is filtering the list.
 
@@ -188,13 +193,13 @@ Every shell and code run with its status, wall time, and step stamp, plus a sess
 
 Open any session and click the **Fleet** tab (right of **Context**) — the agent family on a page of its own: a summary band, the **Agent Network** and **Cross-Agent Collaboration** cards, then **Teamwork Tasks** and **Event Inspection**.
 
-![The Fleet page for a six-agent team: fleet summary, Agent Network, Cross-Agent Collaboration, Teamwork Tasks, and Event Inspection](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/fleet-overview.png)
+![The Fleet page for a six-agent team: fleet summary, Agent Network, Cross-Agent Collaboration, Teamwork Tasks, and Event Inspection](docs/fleet-overview.png)
 
 The summary band counts agents, running agents, work items, and messages. Picking an agent in the graph or a lane narrows the collaboration view to that agent, so the page answers for one member at a time.
 
 ### 🕸 Agent Network — the family portrait
 
-The current agent, its parents, and every subagent — one card per agent: its title, live context size and window occupancy, a composition bar, and how long it has run for and how many steps it has taken. Edges fan out from each parent in the lineage's color — hover a card to light its whole chain and read the full breakdown in the detail strip; click a node to highlight it. Running agents breathe with a green pulse on their incoming edge and turn over the harness's own rolling spinner beside their title, which settles into the same green dot the header's subagent list uses once the work is done; narrow panes fold the family into tidy rows — never a horizontal scrollbar.
+The current agent, its parents, and every subagent — one card per agent: its title, its provider and model, live context size and window occupancy, a composition bar, and how long it has run for and how many steps it has taken. Edges fan out from each parent in the lineage's color — hover a card to light its whole chain and read the full breakdown in the detail strip; click a node to highlight it. Running agents breathe with a green pulse on their incoming edge and turn over the harness's own rolling spinner beside their title, which settles into the same green dot the header's subagent list uses once the work is done; narrow panes fold the family into tidy rows — never a horizontal scrollbar.
 
 ### 🛰 Cross-Agent Collaboration — the family on one timeline
 
@@ -214,21 +219,21 @@ The right Sidebar's **Context** panel keeps the same family card inline, so the 
 
 Type `/context` (or pick it from the `/` menu) and press Enter:
 
-![Slash menu with the context command](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-command-entry.png)
+![Slash menu with the context command](docs/context-command-entry.png)
 
 A centered dialog opens with the **Current Composition** card and the **Context browser** — the same composition bar, per-step picker, and `vs previous turn` diff badges as the tab:
 
-![The /context modal](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/context-command.png)
+![The /context modal](docs/context-command.png)
 
 ## ⚙️ Settings
 
-The **Context** preferences card holds this plugin's per-user settings — the **Context panel entry** (the **Context** conversation tab, the right Sidebar panel, both, or Hide for neither — the reply-row jump goes with it), the **Fleet** tab's own Show/Hide switch (the panel entry never gates it), the **Context Insights** default range (Today / Last 7 days / Last 30 days, Last 30 days unless changed; picking a preset on the page writes it back), timeline granularity (Step/Turn), timeline mode (Total/Delta), the timeline auto-overview step threshold, the Context Browser diff baseline, tool and File Activity sort, and the Context Insights Show/Hide switch. It lives on the **Plugins** page: the sidebar **Plugins** entry → the **dsh-context** bundle's page → its **Configuration** section (the card is served by the entry's live Config form). The **Balance source** setting picks whether the pill shows the **DeepSeek account balance** or the **DeepSeek API balance** (the account by default); a source that cannot be read is not shown.
+The **Context** preferences card holds this plugin's per-user settings — the **Context panel entry** (the **Context** conversation tab, the right Sidebar panel, both, or Hide for neither — the reply-row jump goes with it), the **Fleet** tab's own Show/Hide switch (the panel entry never gates it), the **Context Insights** default range (Today / Last 7 days / Last 30 days, Last 30 days unless changed; picking a preset on the page writes it back), timeline granularity (Step/Turn), timeline mode (Total/Delta), the timeline auto-overview step threshold, the Context Browser diff baseline, tool and File Activity sort, and the Context Insights Show/Hide switch. It lives on the **Plugins** page: the sidebar **Plugins** entry → the **dsh-context** bundle's page → its **Configuration** section (the card is served by the entry's live Config form).
 
 The **System Prompt · Prefix / Suffix** rows hold free text joined at the very start / end of every session's system prompt, for all agents (subagents included) — a per-deployment persona or behavioral rule that rides the harness's own prompt assembly. Edits apply from the next turn; leave a row empty to disable it.
 
 The Context Insights preset buttons write the pick back as the stored default; every other in-chart and in-card toggle stays per-view and never overwrites the stored preference.
 
-![The Context settings card](https://raw.githubusercontent.com/bowenliang123/dsh-context/main/docs/settings.png)
+![The Context settings card](docs/settings.png)
 
 ## Good to know
 
@@ -239,7 +244,7 @@ The Context Insights preset buttons write the pick back as the stored default; e
 
 ## Like it?
 
-If `dsh-context` helped you understand what your agent is carrying around, a ⭐ on [GitHub](https://github.com/bowenliang123/dsh-context) is much appreciated — and issues/PRs are welcome!
+If `dsh-context` helped you understand what your agent is carrying around, a ⭐ on [GitHub](https://github.com/masszhou/dsh-context) is much appreciated — and issues/PRs are welcome!
 
 ## License
 

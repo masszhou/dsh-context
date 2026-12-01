@@ -25,6 +25,15 @@ export function jsonOf(text: string): object | unknown[] | null {
   }
 }
 
+export function embedsImage(text: string): boolean {
+  const at = text.indexOf('![')
+  return at !== -1 && (text.includes('](', at) || text.includes(']:'))
+}
+
+export function autoRichMode(text: string): RichMode {
+  return jsonOf(text) !== null ? 'json' : embedsImage(text) ? 'raw' : 'md'
+}
+
 const JSON_EXPAND_MAX = 100
 
 export interface RichView {
@@ -34,9 +43,9 @@ export interface RichView {
 
 export interface RichKit {
   RichText: (props: { text: string; mode: RichMode }) => ReactElement
-  RichSwitch: (props: { mode: RichMode; json?: boolean; onPick: (mode: RichMode) => void }) => ReactElement
+  RichSwitch: (props: { mode: RichMode; json?: boolean; images?: boolean; onPick: (mode: RichMode) => void }) => ReactElement
   RichCopy: (props: { text: string }) => ReactElement
-  useRichMode: (text: string, allowJson?: boolean) => [RichMode, (mode: RichMode) => void, boolean]
+  useRichMode: (text: string, allowJson?: boolean) => [RichMode, (mode: RichMode) => void, boolean, boolean]
   useRichFind: (text: string, mode: RichMode) => RichFind
   useRichView: (text: string, allowJson?: boolean) => RichView
 }
@@ -123,14 +132,16 @@ function markMatches(root: HTMLElement, query: string, active: number): FindMark
 export function makeRichText(kit: ViewKit): RichKit {
   const { t } = kit
 
-  function useRichMode(text: string, allowJson = true): [RichMode, (mode: RichMode) => void, boolean] {
+  function useRichMode(text: string, allowJson = true): [RichMode, (mode: RichMode) => void, boolean, boolean] {
     const json = useMemo(() => allowJson && jsonOf(text) !== null, [allowJson, text])
-    const [pick, setPick] = useState<RichMode | null>(null)
-    const mode: RichMode = pick === 'raw' ? 'raw' : pick === 'json' && json ? 'json' : json ? 'json' : 'md'
-    return [mode, setPick, json]
+    const images = useMemo(() => !json && embedsImage(text), [json, text])
+    const [pick, setPick] = useState<{ mode: RichMode; text?: string } | null>(null)
+    const mode: RichMode = pick?.mode === 'raw' ? 'raw' : json ? 'json' : images && pick?.text !== text ? 'raw' : 'md'
+    const onPick = useCallback((next: RichMode) => { setPick(next === 'md' ? { mode: next, text } : { mode: next }) }, [text])
+    return [mode, onPick, json, images]
   }
 
-  function RichSwitch(props: { mode: RichMode; json?: boolean; onPick: (mode: RichMode) => void }): ReactElement {
+  function RichSwitch(props: { mode: RichMode; json?: boolean; images?: boolean; onPick: (mode: RichMode) => void }): ReactElement {
     const seg = (m: RichMode, label: string, tip: string) => (
       <button
         type="button"
@@ -145,7 +156,7 @@ export function makeRichText(kit: ViewKit): RichKit {
         {seg('raw', t('rich.raw'), t('rich.toRaw'))}
         {props.json === true
           ? seg('json', t('rich.json'), t('rich.toJson'))
-          : seg('md', t('rich.md'), t('rich.toMd'))}
+          : seg('md', t('rich.md'), t(props.images === true ? 'rich.toMdImages' : 'rich.toMd'))}
       </span>
     )
   }
@@ -324,11 +335,11 @@ export function makeRichText(kit: ViewKit): RichKit {
   }
 
   function useRichView(text: string, allowJson = true): RichView {
-    const [mode, setPick, json] = useRichMode(text, allowJson)
+    const [mode, setPick, json, images] = useRichMode(text, allowJson)
     const find = useRichFind(text, mode)
     const tools = (
       <>
-        <RichSwitch mode={mode} json={json} onPick={setPick} />
+        <RichSwitch mode={mode} json={json} images={images} onPick={setPick} />
         <RichCopy text={text} />
         {find.button}
       </>

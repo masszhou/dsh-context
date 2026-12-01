@@ -1,21 +1,26 @@
 ## Install / Update
 
-Install the `dsh-context` plugin on [DeepSeek Harness](https://www.deepseek.com/harness/) with released [NPM package](https://www.npmjs.com/package/dsh-context):
+`dsh-context` installs from this repository's source; it is not published to npm.
 
 ```sh
-dsh plugin --profile web add dsh-context@latest
+git clone https://github.com/masszhou/dsh-context.git
+cd dsh-context
+pnpm install
+pnpm run build
+pnpm run register
 ```
 
-Update the `dsh-context` plugin:
+Update an existing checkout, then restart `dsh web`:
 
 ```sh
-dsh plugin --profile web update dsh-context@latest
+git pull
+pnpm install
+pnpm run build
 ```
 
 ## What's New
 
 (The important user-facing changes)
-(Except anything about "recoms".)
 
 ### Features
 
@@ -34,7 +39,7 @@ dsh plugin --profile web update dsh-context@latest
 - commit message ([commit_id](link_to_commit))
 - commit message ([commit_id](link_to_commit))
 
-[vPREV...vNEW](https://github.com/bowenliang123/dsh-context/compare/vPREV...vNEW) · N commits
+[vPREV...vNEW](https://github.com/masszhou/dsh-context/compare/vPREV...vNEW) · N commits
 
 ## Contributors
 

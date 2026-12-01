@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { AgentNode } from '../agentTree'
-import { fmtDurationCompact, modelLabelOf } from '../agentTree'
+import { agentModelLabelOf, fmtDurationCompact, modelLabelOf } from '../agentTree'
 import { type CommsRow } from '../fleetDetail'
 import { CommsParties, commsTextOf } from './commsRow'
 import { SkeletonRows } from './skeleton'
@@ -58,7 +58,7 @@ export function AgentInspector(props: AgentInspectorProps): ReactElement {
 
   const descriptor = detail?.descriptor
   const descriptorBits: string[] = []
-  const modelLabel = modelLabelOf(node.model, node.reasoningEffort)
+  const modelLabel = agentModelLabelOf(node)
   if (modelLabel !== undefined) descriptorBits.push(modelLabel)
   if (descriptor !== undefined) {
     if (descriptor.provider !== undefined) descriptorBits.push(descriptor.provider)
